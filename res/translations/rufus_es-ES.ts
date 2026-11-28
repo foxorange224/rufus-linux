@@ -70,32 +70,6 @@
         <translation>No se encontró el archivo de licencia.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">Versión %1 (Port a Linux)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">Crea unidades USB de arranque a partir de archivos ISO/IMG.
-
-Creado originalmente por Pete Batard (Akeo)
-Licencia GNU GPL v3
-
-Port a Linux con Qt6 y C++</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">Port a Linux en GitHub</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">Rufus original (Windows) en GitHub</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>Cerrar</translation>
@@ -954,10 +928,6 @@ Continue anyway?</source>
         <translation>No se pudo leer la información del dispositivo.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">El gestor de arranque es MS-DOS: se fuerza el sistema de archivos FAT16</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>Escritura de imagen DD</translation>
@@ -1169,7 +1139,7 @@ Usa una unidad original de una marca de confianza.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar el estilo del sistema</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Usa una unidad original de una marca de confianza.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">Cerrar</translation>
+        <translation>Cerrar</translation>
     </message>
 </context>
 <context>

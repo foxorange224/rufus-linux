@@ -70,32 +70,6 @@
         <translation>라이선스 파일을 찾을 수 없습니다.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">버전 %1 (Linux 포트)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">ISO/IMG 파일에서 부팅 가능한 USB 드라이브를 만듭니다.
-
-원작자: Pete Batard (Akeo)
-GNU GPL v3 라이선스
-
-Qt6과 C++을 사용한 Linux 포트</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">GitHub의 Linux 포트</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">GitHub의 원본 Rufus (Windows)</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>닫기</translation>
@@ -958,10 +932,6 @@ Please install the &apos;p7zip&apos; package and try again.</source>
         <translation>장치 정보를 읽을 수 없습니다.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">부트로더가 MS-DOS입니다: FAT16 파일 시스템 강제 적용</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>DD 이미지 쓰기</translation>
@@ -1169,7 +1139,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>시스템 스타일 사용</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">닫기</translation>
+        <translation>닫기</translation>
     </message>
 </context>
 <context>

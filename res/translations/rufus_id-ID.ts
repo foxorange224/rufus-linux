@@ -70,32 +70,6 @@
         <translation>File lisensi tidak ditemukan.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">Versi %1 (Port Linux)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">Buat drive USB yang dapat di-boot dari file ISO/IMG.
-
-Awalnya dibuat oleh Pete Batard (Akeo)
-Lisensi GNU GPL v3
-
-Port Linux menggunakan Qt6 dan C++</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">Port Linux di GitHub</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">Rufus asli (Windows) di GitHub</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>Tutup</translation>
@@ -958,10 +932,6 @@ Silakan pasang paket &apos;p7zip&apos; dan coba lagi.</translation>
         <translation>Tidak dapat membaca info perangkat.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">Bootloader adalah MS-DOS: memaksa sistem file FAT16</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>Tulis Citra DD</translation>
@@ -1169,7 +1139,7 @@ Gunakan drive asli dari merek ternama.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>Gunakan gaya sistem</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Gunakan drive asli dari merek ternama.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">Tutup</translation>
+        <translation>Tutup</translation>
     </message>
 </context>
 <context>

@@ -70,32 +70,6 @@
         <translation>Không tìm thấy tệp giấy phép.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">Phiên bản %1 (Bản Linux)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">Tạo ổ USB khởi động được từ tệp ISO/IMG.
-
-Ban đầu được tạo bởi Pete Batard (Akeo)
-Giấy phép GNU GPL v3
-
-Bản Linux dùng Qt6 và C++</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">Bản Linux trên GitHub</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">Rufus gốc (Windows) trên GitHub</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>Đóng</translation>
@@ -958,10 +932,6 @@ Vui lòng cài đặt gói &apos;p7zip&apos; và thử lại.</translation>
         <translation>Không thể đọc thông tin thiết bị.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">Bộ nạp khởi động là MS-DOS: buộc dùng hệ thống tệp FAT16</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>Ghi Ảnh DD</translation>
@@ -1169,7 +1139,7 @@ Hãy dùng ổ chính hãng từ thương hiệu uy tín.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng kiểu hệ thống</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Hãy dùng ổ chính hãng từ thương hiệu uy tín.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">Đóng</translation>
+        <translation>Đóng</translation>
     </message>
 </context>
 <context>

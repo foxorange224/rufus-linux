@@ -70,32 +70,6 @@
         <translation>License file not found.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">Version %1 (Linux Port)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">Linux port on GitHub</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">Original Rufus (Windows) on GitHub</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>Close</translation>
@@ -970,10 +944,6 @@ Please install the &apos;p7zip&apos; package and try again.</translation>
         <translation>Could not read device info.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">Bootloader is MS-DOS: forcing FAT16 file system</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>DD Image Write</translation>
@@ -1169,7 +1139,7 @@ Use a genuine drive from a reputable brand.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>Use system style</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Use a genuine drive from a reputable brand.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">Close</translation>
+        <translation>Close</translation>
     </message>
 </context>
 <context>

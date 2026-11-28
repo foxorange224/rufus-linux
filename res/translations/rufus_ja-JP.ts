@@ -70,32 +70,6 @@
         <translation>ライセンス ファイルが見つかりません。</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">バージョン %1 (Linux 版)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">ISO/IMG ファイルから起動可能な USB ドライブを作成します。
-
-原作者: Pete Batard (Akeo)
-GNU GPL v3 ライセンス
-
-Qt6 と C++ による Linux 移植版</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">GitHub の Linux 移植版</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">GitHub のオリジナル Rufus (Windows)</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>閉じる</translation>
@@ -958,10 +932,6 @@ Please install the &apos;p7zip&apos; package and try again.</source>
         <translation>デバイス情報を読み取れませんでした。</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">ブートローダーが MS-DOS です: FAT16 ファイルシステムを強制します</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>DD イメージ書き込み</translation>
@@ -1169,7 +1139,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>システムのスタイルを使用</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">閉じる</translation>
+        <translation>閉じる</translation>
     </message>
 </context>
 <context>

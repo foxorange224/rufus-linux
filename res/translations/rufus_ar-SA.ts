@@ -70,32 +70,6 @@
         <translation>لم يتم العثور على ملف الترخيص.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">الإصدار %1 (نسخة لينكس)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">أنشئ أقراص USB قابلة للإقلاع من ملفات ISO/IMG.
-
-أنشأه بيت باتارد (Akeo) في الأصل
-رخصة GNU GPL v3
-
-نسخة لينكس باستخدام Qt6 وC++</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">نسخة لينكس على GitHub</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">Rufus الأصلي (ويندوز) على GitHub</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>إغلاق</translation>
@@ -958,10 +932,6 @@ Please install the &apos;p7zip&apos; package and try again.</source>
         <translation>تعذر قراءة معلومات الجهاز.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">محمل الإقلاع هو MS-DOS: فرض نظام ملفات FAT16</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>كتابة صورة DD</translation>
@@ -1169,7 +1139,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>استخدام نمط النظام</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">إغلاق</translation>
+        <translation>إغلاق</translation>
     </message>
 </context>
 <context>

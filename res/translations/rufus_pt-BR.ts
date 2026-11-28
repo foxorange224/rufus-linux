@@ -70,32 +70,6 @@
         <translation>Arquivo de licença não encontrado.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">Versão %1 (Porte para Linux)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">Crie unidades USB inicializáveis a partir de arquivos ISO/IMG.
-
-Criado originalmente por Pete Batard (Akeo)
-Licença GNU GPL v3
-
-Porte para Linux usando Qt6 e C++</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">Porte para Linux no GitHub</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">Rufus original (Windows) no GitHub</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>Fechar</translation>
@@ -960,10 +934,6 @@ Continuar mesmo assim?</translation>
         <translation>Não foi possível ler as informações do dispositivo.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">O gerenciador de inicialização é MS-DOS: forçando sistema de arquivos FAT16</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>Gravação de imagem DD</translation>
@@ -1169,7 +1139,7 @@ Use uma unidade original de uma marca confiável.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar o estilo do sistema</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Use uma unidade original de uma marca confiável.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">Fechar</translation>
+        <translation>Fechar</translation>
     </message>
 </context>
 <context>

@@ -70,32 +70,6 @@
         <translation>未找到许可证文件。</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">版本 %1（Linux 移植版）</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">从 ISO/IMG 文件创建可启动 USB 驱动器。
-
-最初由 Pete Batard (Akeo) 创建
-GNU GPL v3 许可证
-
-使用 Qt6 和 C++ 的 Linux 移植版</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">GitHub 上的 Linux 移植版</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">GitHub 上的原始 Rufus（Windows 版）</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>关闭</translation>
@@ -958,10 +932,6 @@ Please install the &apos;p7zip&apos; package and try again.</source>
         <translation>无法读取设备信息。</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">引导加载程序为 MS-DOS：强制使用 FAT16 文件系统</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>DD 镜像写入</translation>
@@ -1168,7 +1138,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>使用系统样式</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1178,7 +1148,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">关闭</translation>
+        <translation>关闭</translation>
     </message>
 </context>
 <context>

@@ -70,32 +70,6 @@
         <translation>فایل مجوز یافت نشد.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">نسخهٔ %1 (پورت لینوکس)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">درایوهای USB قابل بوت از فایل‌های ISO/IMG بسازید.
-
-ساخته‌شده توسط پیت باتارد (Akeo)
-مجوز GNU GPL v3
-
-پورت لینوکس با استفاده از Qt6 و C++</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">پورت لینوکس در GitHub</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">Rufus اصلی (ویندوز) در GitHub</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>بستن</translation>
@@ -958,10 +932,6 @@ Please install the &apos;p7zip&apos; package and try again.</source>
         <translation>اطلاعات دستگاه خوانده نشد.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">بوت‌لودر MS-DOS است: اعمال سیستم فایل FAT16</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>نوشتن تصویر DD</translation>
@@ -1168,7 +1138,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>استفاده از سبک سیستم</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1178,7 +1148,7 @@ Use a genuine drive from a reputable brand.</source>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">بستن</translation>
+        <translation>بستن</translation>
     </message>
 </context>
 <context>

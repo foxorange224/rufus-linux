@@ -70,32 +70,6 @@
         <translation>Fichier de licence introuvable.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">Version %1 (portage Linux)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">Créez des clés USB amorçables à partir de fichiers ISO/IMG.
-
-Créé à l&apos;origine par Pete Batard (Akeo)
-Licence GNU GPL v3
-
-Portage Linux utilisant Qt6 et C++</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">Portage Linux sur GitHub</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">Rufus original (Windows) sur GitHub</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>Fermer</translation>
@@ -958,10 +932,6 @@ Installez le paquet &apos;p7zip&apos; et réessayez.</translation>
         <translation>Impossible de lire les informations du périphérique.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">Le chargeur d&apos;amorçage est MS-DOS : système de fichiers FAT16 forcé</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>Écrire l&apos;image en mode DD</translation>
@@ -1169,7 +1139,7 @@ Utilisez une clé authentique d&apos;une marque réputée.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser le style du système</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Utilisez une clé authentique d&apos;une marque réputée.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">Fermer</translation>
+        <translation>Fermer</translation>
     </message>
 </context>
 <context>

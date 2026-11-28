@@ -70,32 +70,6 @@
         <translation>Lizenzdatei nicht gefunden.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">Version %1 (Linux-Port)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">Erstellen Sie bootfähige USB-Laufwerke aus ISO/IMG-Dateien.
-
-Ursprünglich erstellt von Pete Batard (Akeo)
-GNU-GPL-v3-Lizenz
-
-Linux-Port mit Qt6 und C++</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">Linux-Port auf GitHub</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">Original-Rufus (Windows) auf GitHub</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>Schließen</translation>
@@ -958,10 +932,6 @@ Bitte installieren Sie das Paket &apos;p7zip&apos; und versuchen Sie es erneut.<
         <translation>Geräteinformationen konnten nicht gelesen werden.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">Bootloader ist MS-DOS: erzwinge FAT16-Dateisystem</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>DD-Image schreiben</translation>
@@ -1168,7 +1138,7 @@ Verwenden Sie ein Originalgerät einer seriösen Marke.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>Systemstil verwenden</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1178,7 +1148,7 @@ Verwenden Sie ein Originalgerät einer seriösen Marke.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">Schließen</translation>
+        <translation>Schließen</translation>
     </message>
 </context>
 <context>

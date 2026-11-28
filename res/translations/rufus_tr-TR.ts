@@ -70,32 +70,6 @@
         <translation>Lisans dosyası bulunamadı.</translation>
     </message>
     <message>
-        <source>Version %1 (Linux Port)</source>
-        <translation type="vanished">Sürüm %1 (Linux Sürümü)</translation>
-    </message>
-    <message>
-        <source>Create bootable USB drives from ISO/IMG files.
-
-Originally created by Pete Batard (Akeo)
-GNU GPL v3 License
-
-Linux port using Qt6 and C++</source>
-        <translation type="vanished">ISO/IMG dosyalarından önyüklenebilir USB sürücüleri oluşturun.
-
-Orijinali Pete Batard (Akeo) tarafından oluşturulmuştur
-GNU GPL v3 Lisansı
-
-Qt6 ve C++ kullanan Linux sürümü</translation>
-    </message>
-    <message>
-        <source>Linux port on GitHub</source>
-        <translation type="vanished">GitHub&apos;da Linux sürümü</translation>
-    </message>
-    <message>
-        <source>Original Rufus (Windows) on GitHub</source>
-        <translation type="vanished">GitHub&apos;da orijinal Rufus (Windows)</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/AboutDialog.cpp" line="227"/>
         <source>Close</source>
         <translation>Kapat</translation>
@@ -958,10 +932,6 @@ Lütfen &apos;p7zip&apos; paketini kurun ve yeniden deneyin.</translation>
         <translation>Cihaz bilgileri okunamadı.</translation>
     </message>
     <message>
-        <source>Bootloader is MS-DOS: forcing FAT16 file system</source>
-        <translation type="vanished">Önyükleyici MS-DOS: FAT16 dosya sistemi zorlanıyor</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1610"/>
         <source>DD Image Write</source>
         <translation>DD Görüntü Yazma</translation>
@@ -1169,7 +1139,7 @@ Saygın bir markadan orijinal bir sürücü kullanın.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="24"/>
         <source>Use system style</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistem stilini kullan</translation>
     </message>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="27"/>
@@ -1179,7 +1149,7 @@ Saygın bir markadan orijinal bir sürücü kullanın.</translation>
     <message>
         <location filename="../../src/ui/PreferencesDialog.cpp" line="45"/>
         <source>Close</source>
-        <translation type="unfinished">Kapat</translation>
+        <translation>Kapat</translation>
     </message>
 </context>
 <context>
