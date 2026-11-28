@@ -71,7 +71,7 @@ Objetivo: que el CI diga "esto funciona" y no solo "esto compila".
 
 Objetivo: que el proyecto se instale y se traduzca sin trabajo manual.
 
-- 0 `unfinished` y 0 `vanished` en los 14 `.ts`; `lrelease` informa 232
+- 0 `unfinished` y 0 `vanished` en los 14 `.ts`; `lrelease` informa 243
   mensajes terminados por archivo (`21bd8ae`).
 - Empaquetado `.deb` (`debian/`) sobre las reglas `install()` existentes, con
   `Depends`/`Recommends` de todas las herramientas invocadas (`74a9264`).

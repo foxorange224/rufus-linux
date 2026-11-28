@@ -16,10 +16,10 @@ jobs:
       - name: Install Qt6 dependencies
         run: |
           sudo apt-get update > build.log
-          sudo apt-get install -y qt6-base-dev qt6-tools-dev qt6-tools-dev-tools > build.log
+          sudo apt-get install -y qt6-base-dev qt6-tools-dev qt6-tools-dev-tools >> build.log
 
       - name: Build
-        run: sh start-build.sh > build.log
+        run: sh start-build.sh >> build.log
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v4

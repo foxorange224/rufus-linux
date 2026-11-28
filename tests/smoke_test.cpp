@@ -195,7 +195,7 @@ static void checkClusterSizes() {
 static void checkAllowedFileSystems() {
     const QList<FileSystem> uefiNtfs = PartitionManager::getAllowedFileSystems(
         BootType::UefiNtfs, QString(), false);
-    check(uefiNtfs.contains(FileSystem::NTFS), 
+    check(uefiNtfs.contains(FileSystem::NTFS),
           QStringLiteral("UEFI:NTFS allows NTFS"));
     check(!uefiNtfs.contains(FileSystem::FAT32),
           QStringLiteral("UEFI:NTFS does not offer FAT32"));
