@@ -208,7 +208,7 @@ static QStringList checkMissingDependencies() {
         "7z", "xorriso", "fuseiso", "rsync",
         // Decompressors for the compressed images that are streamed
         // straight onto the drive (DD mode)
-        "xzcat", "bzcat", "zstdcat",
+        "zcat", "xzcat", "bzcat", "zstdcat",
         // Partitioning
         "sfdisk", "parted", "wipefs", "partprobe",
         // File systems (only the ones selected at run time are needed)
@@ -238,7 +238,8 @@ static void showDependencyWarning(const QStringList &missing) {
             "- syslinux: BIOS bootloader installation\n"
             "- grub-install: GRUB bootloader installation\n"
             "- 7z: extraction of compressed (ZIP/7z) images\n"
-            "- xzcat, bzcat, zstdcat: writing compressed (XZ/BZ2/ZST) images\n"
+            "- zcat, xzcat, bzcat, zstdcat: writing compressed "
+            "(GZ/XZ/BZ2/ZST) images\n"
             "- fuseiso: ISO extraction\n\n"
             "Install them using the package manager that comes by default with "
             "your distribution.").arg(joined));

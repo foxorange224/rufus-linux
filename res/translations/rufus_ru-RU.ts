@@ -1394,7 +1394,7 @@ Rufus can still run, but the following operations will not be available:
 - syslinux: BIOS bootloader installation
 - grub-install: GRUB bootloader installation
 - 7z: extraction of compressed (ZIP/7z) images
-- xzcat, bzcat, zstdcat: writing compressed (XZ/BZ2/ZST) images
+- zcat, xzcat, bzcat, zstdcat: writing compressed (GZ/XZ/BZ2/ZST) images
 - fuseiso: ISO extraction
 
 Install them using the package manager that comes by default with your distribution.</source>
@@ -1407,7 +1407,7 @@ Rufus может работать, но следующие операции бу
 - syslinux: установка загрузчика BIOS
 - grub-install: установка загрузчика GRUB
 - 7z: извлечение сжатых (ZIP/7z) образов
-- xzcat, bzcat, zstdcat: запись сжатых образов (XZ/BZ2/ZST)
+- zcat, xzcat, bzcat, zstdcat: запись сжатых образов (GZ/XZ/BZ2/ZST)
 - fuseiso: извлечение ISO
 
 Установите их с помощью менеджера пакетов, который поставляется с вашим дистрибутивом по умолчанию.</translation>
