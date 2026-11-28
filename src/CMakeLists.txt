@@ -3,7 +3,6 @@ add_subdirectory(backend)
 add_subdirectory(worker)
 add_subdirectory(utils)
 add_subdirectory(ui)
-# add_subdirectory(libs/bled)  # TODO: port bled library properly
 
 add_executable(rufus main.cpp)
 # Generated RufusVersion.h (configure_file() in the top-level CMakeLists.txt)
