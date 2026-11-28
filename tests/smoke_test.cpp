@@ -6,6 +6,8 @@
 
 #include "Hash.h"
 #include "DeviceManager.h"
+#include "PartitionManager.h"
+#include "ImageHandler.h"
 #include "TargetGuard.h"
 
 #include <QByteArray>
@@ -112,6 +114,105 @@ static void checkPartitionPaths() {
           QStringLiteral("MMC partition path is /dev/mmcblkXpN"));
 }
 
+// String parsing used by the CLI (--boot / --filesystem) and by the saved
+// settings: a silent fallback here writes a different file system than the
+// one the user asked for, so the mapping is pinned.
+static void checkStringMappings() {
+    check(PartitionManager::fsFromString(QStringLiteral("FAT32")) == FileSystem::FAT32,
+          QStringLiteral("fsFromString() reads FAT32"));
+    check(PartitionManager::fsFromString(QStringLiteral("fat32")) == FileSystem::FAT32,
+          QStringLiteral("fsFromString() is case-insensitive"));
+    check(PartitionManager::fsFromString(QStringLiteral("NTFS")) == FileSystem::NTFS,
+          QStringLiteral("fsFromString() reads NTFS"));
+    check(PartitionManager::fsFromString(QStringLiteral("ext4")) == FileSystem::ext4,
+          QStringLiteral("fsFromString() reads ext4"));
+    check(PartitionManager::fsFromString(QStringLiteral("exfat")) == FileSystem::exFAT,
+          QStringLiteral("fsFromString() reads exFAT"));
+    check(PartitionManager::fsFromString(QStringLiteral("nonsense")) == FileSystem::FAT32,
+          QStringLiteral("fsFromString() falls back to FAT32"));
+
+    check(PartitionManager::schemeFromString(QStringLiteral("gpt")) == PartitionScheme::GPT,
+          QStringLiteral("schemeFromString() reads gpt"));
+    check(PartitionManager::schemeFromString(QStringLiteral("MBR")) == PartitionScheme::MBR,
+          QStringLiteral("schemeFromString() reads MBR"));
+    check(PartitionManager::schemeFromString(QStringLiteral("mbr_for_uefi")) ==
+              PartitionScheme::MBRForUEFI,
+          QStringLiteral("schemeFromString() reads MBR for UEFI"));
+    check(PartitionManager::schemeFromString(QStringLiteral("nonsense")) ==
+              PartitionScheme::MBR,
+          QStringLiteral("schemeFromString() falls back to MBR"));
+}
+
+static void checkExtensionMapping() {
+    check(ImageHandler::detectByExtension(QStringLiteral("ubuntu.iso")) == ImageType::ISO,
+          QStringLiteral("detectByExtension() maps .iso"));
+    check(ImageHandler::detectByExtension(QStringLiteral("IMAGE.ISO")) == ImageType::ISO,
+          QStringLiteral("detectByExtension() ignores the case"));
+    check(ImageHandler::detectByExtension(QStringLiteral("disk.img")) == ImageType::IMG,
+          QStringLiteral("detectByExtension() maps .img"));
+    check(ImageHandler::detectByExtension(QStringLiteral("disk.img.gz")) ==
+              ImageType::CompressedGz,
+          QStringLiteral("detectByExtension() maps .gz"));
+    check(ImageHandler::detectByExtension(QStringLiteral("disk.vhdx")) == ImageType::VHDX,
+          QStringLiteral("detectByExtension() maps .vhdx"));
+    check(ImageHandler::detectByExtension(QStringLiteral("install.wim")) == ImageType::WIM,
+          QStringLiteral("detectByExtension() maps .wim"));
+    check(ImageHandler::detectByExtension(QStringLiteral("notes.txt")) ==
+              ImageType::Unknown,
+          QStringLiteral("detectByExtension() leaves unknown extensions unknown"));
+}
+
+// Cluster sizes are computed from the drive size; an empty mask or a zero
+// default would make the combo box offer nothing (or the wrong size).
+static void checkClusterSizes() {
+    const ClusterSizeInfo fat32Small =
+        PartitionManager::getClusterSizes(FileSystem::FAT32, 64LL * 1024 * 1024);
+    check(fat32Small.allowedMask != 0 && fat32Small.defaultSize > 0,
+          QStringLiteral("FAT32 on a 64 MiB drive offers cluster sizes"));
+
+    const ClusterSizeInfo fat32Tiny =
+        PartitionManager::getClusterSizes(FileSystem::FAT32, 16LL * 1024 * 1024);
+    check(fat32Tiny.allowedMask == 0 && fat32Tiny.defaultSize == 0,
+          QStringLiteral("FAT32 offers nothing below 32 MiB"));
+
+    const ClusterSizeInfo fat32Large =
+        PartitionManager::getClusterSizes(FileSystem::FAT32, 64LL * 1024 * 1024 * 1024);
+    check(fat32Large.defaultSize == 32 * 1024,
+          QStringLiteral("FAT32 on a 64 GiB drive defaults to 32 KiB clusters"));
+
+    const ClusterSizeInfo ntfs =
+        PartitionManager::getClusterSizes(FileSystem::NTFS, 64LL * 1024 * 1024 * 1024);
+    check(ntfs.defaultSize > 0 && (ntfs.allowedMask != 0),
+          QStringLiteral("NTFS on a 64 GiB drive offers cluster sizes"));
+
+    const ClusterSizeInfo fat16 =
+        PartitionManager::getClusterSizes(FileSystem::FAT16, 2LL * 1024 * 1024 * 1024);
+    check(fat16.defaultSize > 0,
+          QStringLiteral("FAT16 on a 2 GiB drive has a default cluster size"));
+}
+
+// Only file systems the bootloader can actually boot from may be offered.
+static void checkAllowedFileSystems() {
+    const QList<FileSystem> uefiNtfs = PartitionManager::getAllowedFileSystems(
+        BootType::UefiNtfs, QString(), false);
+    check(uefiNtfs.contains(FileSystem::NTFS), 
+          QStringLiteral("UEFI:NTFS allows NTFS"));
+    check(!uefiNtfs.contains(FileSystem::FAT32),
+          QStringLiteral("UEFI:NTFS does not offer FAT32"));
+
+    const QList<FileSystem> reactos = PartitionManager::getAllowedFileSystems(
+        BootType::ReactOS, QString(), false);
+    check(reactos.contains(FileSystem::FAT32),
+          QStringLiteral("ReactOS allows FAT32"));
+    check(!reactos.contains(FileSystem::ext4),
+          QStringLiteral("ReactOS does not offer ext4"));
+
+    const QList<FileSystem> grub2 = PartitionManager::getAllowedFileSystems(
+        BootType::Grub2, QString(), false);
+    check(grub2.contains(FileSystem::ext4) && grub2.contains(FileSystem::NTFS),
+          QStringLiteral("GRUB2 allows ext4 and NTFS"));
+}
+
 static void checkTargetGuard() {
     DeviceInfo drive;
     drive.path = QStringLiteral("/dev/sdz");
@@ -200,6 +301,10 @@ int main(int argc, char *argv[]) {
     checkHashes();
     checkFileHashing();
     checkPartitionPaths();
+    checkStringMappings();
+    checkExtensionMapping();
+    checkClusterSizes();
+    checkAllowedFileSystems();
     checkTargetGuard();
     checkEnumeration();
 

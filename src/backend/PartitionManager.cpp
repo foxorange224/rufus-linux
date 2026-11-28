@@ -206,6 +206,7 @@ int PartitionManager::getClusterSizeFromIndex(FileSystem fs, qint64 diskSize, in
 QList<FileSystem> PartitionManager::getAllowedFileSystems(BootType bootType,
     const QString &imagePath, bool advancedFormat)
 {
+    Q_UNUSED(imagePath);
     QList<FileSystem> allowed;
     switch (bootType) {
     case BootType::NonBootable:

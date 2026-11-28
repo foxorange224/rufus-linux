@@ -6,6 +6,8 @@ add_subdirectory(ui)
 # add_subdirectory(libs/bled)  # TODO: port bled library properly
 
 add_executable(rufus main.cpp)
+# Generated RufusVersion.h (configure_file() in the top-level CMakeLists.txt)
+target_include_directories(rufus PRIVATE ${CMAKE_BINARY_DIR}/generated)
 target_link_libraries(rufus PRIVATE
     rufus_core
     rufus_backend

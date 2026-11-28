@@ -26,6 +26,7 @@ FormatResult Filesystem::format(const QString &partitionPath, FileSystem fs,
                                 const QString &label, bool quick, int clusterSizeKB,
                                 std::function<void(int)> progressCallback,
                                 std::function<bool()> isCancelled) {
+    Q_UNUSED(progressCallback);
     switch (fs) {
     case FileSystem::FAT16:
     case FileSystem::FAT32:
@@ -108,6 +109,7 @@ static QString sanitizeFatLabel(const QString &label) {
 FormatResult Filesystem::formatVfat(const QString &partitionPath, FileSystem fs,
                                     const QString &label, bool quick, int clusterSizeKB,
                                     std::function<bool()> isCancelled) {
+    Q_UNUSED(quick);
     FormatResult result;
     result.fsType = (fs == FileSystem::FAT16) ? "FAT16" : "FAT32";
 
@@ -172,6 +174,7 @@ FormatResult Filesystem::formatVfat(const QString &partitionPath, FileSystem fs,
 FormatResult Filesystem::formatExt(const QString &partitionPath, FileSystem fs,
                                    const QString &label, bool quick, int clusterSizeKB,
                                    std::function<bool()> isCancelled) {
+    Q_UNUSED(quick);
     FormatResult result;
     result.fsType = PartitionManager::fsToString(fs);
 
@@ -272,6 +275,7 @@ FormatResult Filesystem::formatNtfs(const QString &partitionPath, const QString 
 FormatResult Filesystem::formatExfat(const QString &partitionPath, const QString &label,
                                      bool quick, int clusterSizeKB,
                                      std::function<bool()> isCancelled) {
+    Q_UNUSED(quick);
     FormatResult result;
     result.fsType = "exFAT";
 

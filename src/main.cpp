@@ -7,6 +7,7 @@
 #include "backend/PartitionManager.h"
 #include "core/ImageHandler.h"
 #include "worker/FormatWorker.h"
+#include "RufusVersion.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -536,7 +537,7 @@ int main(int argc, char *argv[]) {
             return 0;
         }
         if (strcmp(argv[i], "--version") == 0) {
-            printf("Rufus 1.0.3 - Create bootable USB drives\n");
+            printf("Rufus " RUFUS_VERSION " - Create bootable USB drives\n");
             printf("Linux port using Qt6 and C++\n");
             printf("GNU GPL v3 License\n");
             return 0;
@@ -588,7 +589,7 @@ int main(int argc, char *argv[]) {
 
             QCoreApplication app(argc, argv);
             app.setApplicationName(QStringLiteral("Rufus"));
-            app.setApplicationVersion(QStringLiteral("1.0.3"));
+            app.setApplicationVersion(QStringLiteral(RUFUS_VERSION));
             app.setOrganizationName(QStringLiteral("Rufus"));
             app.setOrganizationDomain(QStringLiteral("rufus.ie"));
 
@@ -654,7 +655,7 @@ int main(int argc, char *argv[]) {
 
         QApplication app(argc, argv);
         app.setApplicationName(QStringLiteral("Rufus"));
-        app.setApplicationVersion(QStringLiteral("1.0.3"));
+        app.setApplicationVersion(QStringLiteral(RUFUS_VERSION));
         app.setOrganizationName(QStringLiteral("Rufus"));
         app.setOrganizationDomain(QStringLiteral("rufus.ie"));
         app.setQuitOnLastWindowClosed(true);
@@ -708,7 +709,7 @@ int main(int argc, char *argv[]) {
 
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("Rufus"));
-    app.setApplicationVersion(QStringLiteral("1.0.3"));
+    app.setApplicationVersion(QStringLiteral(RUFUS_VERSION));
     app.setOrganizationName(QStringLiteral("Rufus"));
     app.setOrganizationDomain(QStringLiteral("rufus.ie"));
     app.setQuitOnLastWindowClosed(true);

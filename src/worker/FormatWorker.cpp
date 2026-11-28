@@ -286,7 +286,6 @@ void FormatWorker::run() {
     QElapsedTimer totalTimer;
     totalTimer.start();
     QString message;
-    bool cancelled = false;
 
     m_lastProgress = 0;
 
@@ -1277,7 +1276,6 @@ bool FormatWorker::verifyWrite() {
         qint64 readSize = 0;
 
         // Use O_DIRECT to bypass kernel cache for accurate device verification
-        bool directIo = false;
         int fd = open(m_config.targetDevice.path.toUtf8().constData(), O_RDONLY | O_DIRECT);
         if (fd < 0) {
             // Fall back to buffered I/O if O_DIRECT not supported
@@ -1286,8 +1284,6 @@ bool FormatWorker::verifyWrite() {
                 emit logMessage(QStringLiteral("Cannot open device for verification"), 1);
                 return false;
             }
-        } else {
-            directIo = true;
         }
 
         // O_DIRECT requires aligned buffer (512-byte alignment)
@@ -1632,6 +1628,7 @@ bool FormatWorker::writeSbr() {
 
 // ─── Bootloader version matching ───────────────────────────────────
 bool FormatWorker::matchBootloaderVersion(const QString &mountPoint, const ImageInfo &imgInfo) {
+    Q_UNUSED(mountPoint);
     if (imgInfo.bootloaderVersion == 0 && imgInfo.slVersion == 0) {
         emit logMessage(QStringLiteral("No bootloader version found in image"), 0);
         return true;

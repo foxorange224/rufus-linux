@@ -46,12 +46,17 @@ bool ImageHandler::detectIso9660(const QString &path, ImageInfo &info) {
     if (sector.size() < 7)
         return false;
 
-    // Check for CD001 magic at offset 1
-    if ((sector[0] == 0x00 || sector[0] == 0x01 || sector[0] == 0xFF) &&
+    // Check for CD001 magic at offset 1. The byte is read through an
+    // unsigned value: `char` is signed on x86, so `sector[0] == 0xFF` would
+    // never be true.
+    const unsigned char descriptorType =
+        static_cast<unsigned char>(sector.at(0));
+    if ((descriptorType == 0x00 || descriptorType == 0x01 ||
+         descriptorType == 0xFF) &&
         sector.mid(1, 5) == "CD001") {
         info.type = ImageType::ISO;
         info.isIso = true;
-        info.isBootable = (sector[0] == 0x00);
+        info.isBootable = (descriptorType == 0x00);
         return true;
     }
 

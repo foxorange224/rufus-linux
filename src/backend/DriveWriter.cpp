@@ -30,10 +30,6 @@ static int openDeviceForWrite(const QString &path, bool directIo = true) {
     return ::open(path.toUtf8().constData(), O_WRONLY | O_SYNC);
 }
 
-static int openDeviceForRead(const QString &path) {
-    return ::open(path.toUtf8().constData(), O_RDONLY);
-}
-
 WriteResult DriveWriter::writeImage(const QString &imagePath, const QString &devicePath,
                                     bool isCompressed,
                                     std::function<void(qint64)> progressCallback,

@@ -107,6 +107,7 @@ struct WueResult {
 
 static int showWueDialog(QWidget *parent, bool isWindows11, quint64 build, bool isWtg,
                           WueResult &result) {
+    Q_UNUSED(isWtg);
     QDialog dlg(parent);
     dlg.setWindowTitle(QObject::tr("Windows User Experience"));
     dlg.setMinimumWidth(480);
@@ -208,7 +209,6 @@ static QString g_archivePath;
 static QString selectedImagePath() { return g_selectedImagePath; }
 static void setSelectedImagePath(const QString &p) { g_selectedImagePath = p; }
 static QString archivePath() { return g_archivePath; }
-static void setArchivePath(const QString &p) { g_archivePath = p; }
 
 // Mirrors FormatWorker::resolveDataFile(): data files (grldr,
 // uefi-ntfs.img, ...) are searched next to the binary and in the
@@ -1338,7 +1338,7 @@ bool MainWindow::runBootChecks() {
 
     // Check: image size vs device size
     if (!imgPath.isEmpty() && m_lastImageInfo.projectedSize > 0) {
-        if (m_lastImageInfo.projectedSize > dev.size) {
+        if (static_cast<qint64>(m_lastImageInfo.projectedSize) > dev.size) {
             MsgBox::critical(this, tr("Error"),
                 tr("The image is too large for this device!\n"
                    "Image size: %1\nDevice size: %2")
@@ -2209,6 +2209,7 @@ void MainWindow::onAutoRefresh() {
 }
 
 void MainWindow::onSchemeChanged(int index) {
+    Q_UNUSED(index);
     int scheme = m_schemeCombo->currentData().toInt();
     // Like original Rufus: MBR goes with BIOS (or UEFI-CSM) and UEFI
     // (non CSM) is not offered for an MBR scheme; GPT defaults to UEFI.

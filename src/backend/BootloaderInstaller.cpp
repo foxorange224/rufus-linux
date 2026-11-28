@@ -31,20 +31,6 @@ static QString findMbrBin() {
     return {};
 }
 
-static QString findGptMbrBin() {
-    static const char *paths[] = {
-        "/usr/lib/syslinux/bios/gptmbr.bin",
-        "/usr/lib/syslinux/gptmbr.bin",
-        "/usr/share/syslinux/gptmbr.bin",
-        nullptr
-    };
-    for (const char **p = paths; *p; p++) {
-        if (QFileInfo::exists(*p))
-            return QString::fromLatin1(*p);
-    }
-    return {};
-}
-
 static bool writeMbr(const QString &devicePath, const QString &mbrFile) {
     // Write the first 440 bytes of the MBR (the bootstrap code area, which
     // is what syslinux/grub MBR images carry). Written through DriveWriter
@@ -518,6 +504,7 @@ BootloaderResult BootloaderInstaller::installGrub4Dos(const QString &devicePath,
 BootloaderResult BootloaderInstaller::installUefiNtfs(const QString &devicePath,
                                                        const QString &mountPoint,
                                                        std::function<void(int)> progressCallback) {
+    Q_UNUSED(devicePath);
     BootloaderResult result;
     result.type = "uefintfs";
 

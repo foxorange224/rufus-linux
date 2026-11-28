@@ -34,8 +34,8 @@ void Logger::messageHandler(QtMsgType type, const QMessageLogContext &context,
     // a context outside our source tree: they are terminal-only noise with
     // --debug and must not pollute the GUI log.
     const char *file = context.file;
-    if (!file || !m_srcPrefix.isEmpty() &&
-                     !QString::fromUtf8(file).startsWith(m_srcPrefix)) {
+    if (!file || (!m_srcPrefix.isEmpty() &&
+                      !QString::fromUtf8(file).startsWith(m_srcPrefix))) {
         if (m_debugEnabled)
             fprintf(stderr, "%s\n", qPrintable(msg));
         return;

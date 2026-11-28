@@ -184,9 +184,11 @@ public:
     static bool isBootableIso(const QString &path);
     static bool hasPartitionTable(const QString &path);
     static QString detectLabel(const QString &path);
+    // Public so the extension-to-type mapping can be unit-tested without
+    // fabricating a whole image for every format.
+    static ImageType detectByExtension(const QString &path);
 
 private:
-    static ImageType detectByExtension(const QString &path);
     static bool detectIso9660(const QString &path, ImageInfo &info);
     static void scanIsoContents(const QString &path, ImageInfo &info);
     static uint16_t detectSyslinuxVersion(const QString &mountPoint);
