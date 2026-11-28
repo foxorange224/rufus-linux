@@ -249,6 +249,10 @@ Hãy đảm bảo 7z đã được cài đặt và kho lưu trữ hợp lệ.</t
         <source>Writing partition boot record...</source>
         <translation>Đang ghi bản ghi khởi động phân vùng...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>Thiếu các tệp bộ nạp khởi động cần thiết. Hãy cài đặt chúng và thử lại.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1126,6 +1130,72 @@ Hãy dùng ổ chính hãng từ thương hiệu uy tín.</translation>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>Thiết bị hệ thống</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>Thiết bị đã chọn chứa hệ thống đang chạy.
+Rufus sẽ không ghi đè lên nó.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>Thiếu tệp bộ nạp khởi động</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS cần &apos;grldr&apos; và &apos;grldr.mbr&apos;.
+Hãy cài đặt gói grub4dos và thử lại.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>Ảnh UEFI:NTFS được đóng gói cùng Rufus.
+Hãy cài đặt lại ứng dụng và thử lại.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>Đã hủy - Ổ đĩa được ghi một phần</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Thao tác đã bị hủy sau khi dữ liệu đã được ghi lên ổ đĩa.
+
+Ổ đĩa hiện được ghi một phần: có thể không gắn kết được, hiển thị hệ thống tệp không đầy đủ hoặc bị hỏng và không thể dùng để khởi động.
+
+Hãy chạy lại thao tác để ghi đúng cách.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>Ổ đĩa được ghi một phần</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Thao tác thất bại sau khi dữ liệu đã được ghi lên ổ đĩa.
+
+%1
+
+Ổ đĩa hiện được ghi một phần: có thể không gắn kết được, hiển thị hệ thống tệp không đầy đủ hoặc bị hỏng và không thể dùng để khởi động.
+
+Hãy chạy lại thao tác để ghi đúng cách.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>Thiết bị đã chọn chứa hệ thống đang chạy và không thể ghi đè.</translation>
     </message>
 </context>
 <context>

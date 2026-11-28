@@ -249,6 +249,10 @@ Make sure 7z is installed and the archive is valid.</source>
         <source>Writing partition boot record...</source>
         <translation>Запись загрузочной записи раздела...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>Необходимые файлы загрузчика отсутствуют. Установите их и повторите попытку.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1126,6 +1130,72 @@ Use a genuine drive from a reputable brand.</source>
         <location filename="../../src/ui/MainWindow.cpp" line="3098"/>
         <source>EFI System Partition (ESP)</source>
         <translation>Системный раздел EFI (ESP)</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>Системное устройство</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>Выбранное устройство содержит работающую систему.
+Rufus не будет перезаписывать его.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>Отсутствуют файлы загрузчика</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS требует &apos;grldr&apos; и &apos;grldr.mbr&apos;.
+Установите пакет grub4dos и повторите попытку.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>Образ UEFI:NTFS поставляется вместе с Rufus.
+Переустановите приложение и повторите попытку.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>Отменено — накопитель записан частично</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Операция была отменена после того, как данные уже были записаны на накопитель.
+
+Накопитель теперь записан частично: он может не монтироваться, показывать неполную или повреждённую файловую систему и не сможет загружаться.
+
+Запустите операцию снова, чтобы записать его правильно.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>Накопитель записан частично</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Операция завершилась ошибкой после того, как данные уже были записаны на накопитель.
+
+%1
+
+Накопитель теперь записан частично: он может не монтироваться, показывать неполную или повреждённую файловую систему и не сможет загружаться.
+
+Запустите операцию снова, чтобы записать его правильно.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>Выбранное устройство содержит работающую систему и не может быть перезаписано.</translation>
     </message>
 </context>
 <context>

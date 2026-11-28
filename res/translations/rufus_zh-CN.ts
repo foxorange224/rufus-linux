@@ -249,6 +249,10 @@ Make sure 7z is installed and the archive is valid.</source>
         <source>Writing partition boot record...</source>
         <translation>正在写入分区引导记录...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>缺少所需的引导加载程序文件。请安装后重试。</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1125,6 +1129,72 @@ Use a genuine drive from a reputable brand.</source>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>系统设备</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>所选设备包含正在运行的系统。
+Rufus 不会覆盖它。</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>缺少引导加载程序文件</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS 需要 &apos;grldr&apos; 和 &apos;grldr.mbr&apos;。
+请安装 grub4dos 软件包后重试。</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>UEFI:NTFS 映像随 Rufus 一起提供。
+请重新安装本程序后重试。</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>已取消 - 驱动器已部分写入</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>在数据已写入驱动器之后，操作被取消。
+
+驱动器现在处于部分写入状态：可能无法挂载，可能显示不完整或损坏的文件系统，并且无法用于启动。
+
+请再次运行该操作以正确写入。</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>驱动器已部分写入</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>在数据已写入驱动器之后，操作失败。
+
+%1
+
+驱动器现在处于部分写入状态：可能无法挂载，可能显示不完整或损坏的文件系统，并且无法用于启动。
+
+请再次运行该操作以正确写入。</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>所选设备包含正在运行的系统，无法覆盖。</translation>
     </message>
 </context>
 <context>

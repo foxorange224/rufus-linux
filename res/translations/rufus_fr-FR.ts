@@ -249,6 +249,10 @@ Assurez-vous que 7z est installé et que l&apos;archive est valide.</translation
         <source>Writing partition boot record...</source>
         <translation>Écriture de l&apos;enregistrement de démarrage de la partition...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>Les fichiers d&apos;amorçage requis sont manquants. Installez-les et réessayez.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1126,6 +1130,72 @@ Utilisez une clé authentique d&apos;une marque réputée.</translation>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>Périphérique système</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>Le périphérique sélectionné contient le système en cours d&apos;exécution.
+Rufus ne l&apos;écrasera pas.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>Fichiers d&apos;amorçage manquants</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS nécessite &apos;grldr&apos; et &apos;grldr.mbr&apos;.
+Installez le paquet grub4dos et réessayez.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>L&apos;image UEFI:NTFS est fournie avec Rufus.
+Réinstallez l&apos;application et réessayez.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>Annulé - Lecteur partiellement écrit</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>L&apos;opération a été annulée après que des données ont déjà été écrites sur le lecteur.
+
+Le lecteur est désormais partiellement écrit : il peut ne pas se monter, afficher un système de fichiers incomplet ou corrompu et ne pas pouvoir démarrer.
+
+Relancez l&apos;opération pour l&apos;écrire correctement.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>Lecteur partiellement écrit</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>L&apos;opération a échoué après que des données ont déjà été écrites sur le lecteur.
+
+%1
+
+Le lecteur est désormais partiellement écrit : il peut ne pas se monter, afficher un système de fichiers incomplet ou corrompu et ne pas pouvoir démarrer.
+
+Relancez l&apos;opération pour l&apos;écrire correctement.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>Le périphérique sélectionné contient le système en cours d&apos;exécution et ne peut pas être écrasé.</translation>
     </message>
 </context>
 <context>

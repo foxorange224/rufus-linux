@@ -249,6 +249,10 @@ Make sure 7z is installed and the archive is valid.</source>
         <source>Writing partition boot record...</source>
         <translation>パーティションブートレコードを書き込んでいます...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>必要なブートローダーファイルがありません。インストールして再試行してください。</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1126,6 +1130,72 @@ Use a genuine drive from a reputable brand.</source>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>システムデバイス</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>選択したデバイスには実行中のシステムが含まれています。
+Rufus はそれを上書きしません。</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>ブートローダーファイルがありません</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS には &apos;grldr&apos; と &apos;grldr.mbr&apos; が必要です。
+grub4dos パッケージをインストールして再試行してください。</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>UEFI:NTFS イメージは Rufus に同梱されています。
+アプリケーションを再インストールして再試行してください。</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>キャンセル - ドライブは部分的に書き込み済み</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>データが既にドライブに書き込まれた後に操作がキャンセルされました。
+
+ドライブは部分的に書き込み済みの状態です。マウントできない場合があり、不完全または破損したファイルシステムが表示され、起動には使用できません。
+
+もう一度操作を実行して正しく書き込んでください。</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>ドライブは部分的に書き込み済み</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>データが既にドライブに書き込まれた後に操作が失敗しました。
+
+%1
+
+ドライブは部分的に書き込み済みの状態です。マウントできない場合があり、不完全または破損したファイルシステムが表示され、起動には使用できません。
+
+もう一度操作を実行して正しく書き込んでください。</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>選択したデバイスには実行中のシステムが含まれているため、上書きできません。</translation>
     </message>
 </context>
 <context>

@@ -249,6 +249,10 @@ Make sure 7z is installed and the archive is valid.</source>
         <source>Writing partition boot record...</source>
         <translation>Bölüm önyükleme kaydı yazılıyor...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>Gerekli önyükleyici dosyaları eksik. Bunları kurun ve yeniden deneyin.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1126,6 +1130,72 @@ Saygın bir markadan orijinal bir sürücü kullanın.</translation>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>Sistem aygıtı</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>Seçilen aygıt çalışan sistemi içeriyor.
+Rufus bunun üzerine yazmayacak.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>Önyükleyici dosyaları eksik</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS &apos;grldr&apos; ve &apos;grldr.mbr&apos; dosyalarını gerektirir.
+grub4dos paketini kurun ve yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>UEFI:NTFS imajı Rufus ile birlikte gelir.
+Uygulamayı yeniden kurun ve yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>İptal edildi - Sürücü Kısmen Yazıldı</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Sürücüye veri yazıldıktan sonra işlem iptal edildi.
+
+Sürücü artık kısmen yazılmış durumda: bağlanmayabilir, eksik veya bozuk bir dosya sistemi gösterebilir ve önyükleme için kullanılamaz.
+
+Doğru şekilde yazmak için işlemi yeniden çalıştırın.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>Sürücü Kısmen Yazıldı</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Sürücüye veri yazıldıktan sonra işlem başarısız oldu.
+
+%1
+
+Sürücü artık kısmen yazılmış durumda: bağlanmayabilir, eksik veya bozuk bir dosya sistemi gösterebilir ve önyükleme için kullanılamaz.
+
+Doğru şekilde yazmak için işlemi yeniden çalıştırın.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>Seçilen aygıt çalışan sistemi içeriyor ve üzerine yazılamaz.</translation>
     </message>
 </context>
 <context>

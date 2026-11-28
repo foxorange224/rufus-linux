@@ -249,6 +249,10 @@ Make sure 7z is installed and the archive is valid.</source>
         <source>Writing partition boot record...</source>
         <translation>در حال نوشتن رکورد بوت پارتیشن...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>فایل‌های بوت‌لودر مورد نیاز وجود ندارند. آن‌ها را نصب کنید و دوباره امتحان کنید.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1125,6 +1129,72 @@ Use a genuine drive from a reputable brand.</source>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>دستگاه سیستم</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>دستگاه انتخاب‌شده شامل سیستم در حال اجراست.
+Rufus روی آن نمی‌نویسد.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>فایل‌های بوت‌لودر موجود نیست</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS به &apos;grldr&apos; و &apos;grldr.mbr&apos; نیاز دارد.
+بستهٔ grub4dos را نصب کنید و دوباره امتحان کنید.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>تصویر UEFI:NTFS همراه Rufus ارائه می‌شود.
+برنامه را دوباره نصب کنید و دوباره امتحان کنید.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>لغو شد - درایو به‌طور جزئی نوشته شد</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>عملیات پس از آنکه داده‌ها از قبل روی درایو نوشته شده بودند لغو شد.
+
+درایو اکنون به‌طور جزئی نوشته شده است: ممکن است سوار نشود، فایل‌سیستم ناقص یا خراب نشان دهد و برای بوت استفاده نشود.
+
+عملیات را دوباره اجرا کنید تا به‌درستی نوشته شود.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>درایو به‌طور جزئی نوشته شد</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>عملیات پس از آنکه داده‌ها از قبل روی درایو نوشته شده بودند شکست خورد.
+
+%1
+
+درایو اکنون به‌طور جزئی نوشته شده است: ممکن است سوار نشود، فایل‌سیستم ناقص یا خراب نشان دهد و برای بوت استفاده نشود.
+
+عملیات را دوباره اجرا کنید تا به‌درستی نوشته شود.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>دستگاه انتخاب‌شده شامل سیستم در حال اجراست و نمی‌توان روی آن نوشت.</translation>
     </message>
 </context>
 <context>

@@ -249,6 +249,10 @@ Make sure 7z is installed and the archive is valid.</source>
         <source>Writing partition boot record...</source>
         <translation>파티션 부트 레코드 작성 중...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>필요한 부트로더 파일이 없습니다. 설치한 후 다시 시도하십시오.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1126,6 +1130,72 @@ Use a genuine drive from a reputable brand.</source>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>시스템 장치</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>선택한 장치에 실행 중인 시스템이 있습니다.
+Rufus는 이를 덮어쓰지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>부트로더 파일 없음</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS에는 &apos;grldr&apos;과 &apos;grldr.mbr&apos;이 필요합니다.
+grub4dos 패키지를 설치한 후 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>UEFI:NTFS 이미지는 Rufus에 포함되어 있습니다.
+응용 프로그램을 다시 설치한 후 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>취소됨 - 드라이브가 부분적으로 기록됨</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>드라이브에 데이터가 이미 기록된 후 작업이 취소되었습니다.
+
+드라이브가 부분적으로 기록된 상태입니다. 마운트되지 않거나, 파일 시스템이 불완전하거나 손상되어 표시될 수 있으며 부팅에 사용할 수 없습니다.
+
+작업을 다시 실행하여 올바르게 기록하십시오.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>드라이브가 부분적으로 기록됨</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>드라이브에 데이터가 이미 기록된 후 작업이 실패했습니다.
+
+%1
+
+드라이브가 부분적으로 기록된 상태입니다. 마운트되지 않거나, 파일 시스템이 불완전하거나 손상되어 표시될 수 있으며 부팅에 사용할 수 없습니다.
+
+작업을 다시 실행하여 올바르게 기록하십시오.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>선택한 장치에 실행 중인 시스템이 있으므로 덮어쓸 수 없습니다.</translation>
     </message>
 </context>
 <context>

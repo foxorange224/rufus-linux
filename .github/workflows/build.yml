@@ -53,34 +53,23 @@ jobs:
         run: ctest --output-on-failure
 
   # lupdate rewrites the .ts files from the sources. Running it on a copy and
-  # diffing tells us whether the committed translations still match the code,
-  # so a renamed or removed tr() string cannot silently rot in 14 files.
+  # comparing the result tells us whether the committed translations still
+  # match the code, so a renamed or removed tr() string cannot silently rot
+  # in 14 files. The comparison is semantic (context + source + translation
+  # state, see tests/check_translations.py): lupdate renumbers locations and
+  # formats the XML differently depending on its version, so a byte diff
+  # would fail on files that are in sync.
   translations:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Qt6 tools
+      # Debian and Ubuntu install the Qt6 tools into /usr/lib/qt6/bin, which
+      # is not on PATH; the checker probes that directory as well.
+      - name: Install Qt6 l10n tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qt6-l10n-tools
+          sudo apt-get install -y qt6-l10n-tools python3
 
       - name: Check that the .ts files match the sources
-        run: |
-          set -euo pipefail
-          work="$(mktemp -d)"
-          cp res/translations/rufus_*.ts "$work"/
-          lupdate src -ts "$work"/rufus_*.ts -no-obsolete -locations none > "$work/lupdate.log" 2>&1 || {
-            cat "$work/lupdate.log"; exit 1; }
-          status=0
-          for copy in "$work"/rufus_*.ts; do
-            name="$(basename "$copy")"
-            # <location> lines carry line numbers and would make every commit
-            # look like a translation change.
-            if ! diff -q <(grep -v '<location' "res/translations/$name") \
-                         <(grep -v '<location' "$copy") > /dev/null; then
-              echo "::error file=res/translations/$name::$name is out of date; run 'cmake --build build --target lupdate' and commit the result"
-              status=1
-            fi
-          done
-          exit $status
+        run: python3 tests/check_translations.py

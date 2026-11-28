@@ -249,6 +249,10 @@ Asegúrate de que 7z está instalado y de que el archivo es válido.</translatio
         <source>Writing partition boot record...</source>
         <translation>Escribiendo el registro de arranque de la partición...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>Faltan los archivos de arranque necesarios. Instálalos e inténtalo de nuevo.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1126,6 +1130,72 @@ Usa una unidad original de una marca de confianza.</translation>
         <location filename="../../src/ui/MainWindow.cpp" line="3098"/>
         <source>EFI System Partition (ESP)</source>
         <translation>Partición del sistema EFI (ESP)</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>Dispositivo del sistema</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>El dispositivo seleccionado contiene el sistema en ejecución.
+Rufus no lo sobrescribirá.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>Faltan archivos de arranque</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS necesita &apos;grldr&apos; y &apos;grldr.mbr&apos;.
+Instala el paquete grub4dos e inténtalo de nuevo.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>La imagen UEFI:NTFS viene incluida con Rufus.
+Reinstala la aplicación e inténtalo de nuevo.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>Cancelado: unidad escrita parcialmente</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>La operación se canceló después de que ya se hubieran escrito datos en la unidad.
+
+La unidad está ahora escrita parcialmente: puede que no se monte, que muestre un sistema de archivos incompleto o dañado y no podrá usarse para arrancar.
+
+Vuelve a ejecutar la operación para escribirla correctamente.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>Unidad escrita parcialmente</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>La operación falló después de que ya se hubieran escrito datos en la unidad.
+
+%1
+
+La unidad está ahora escrita parcialmente: puede que no se monte, que muestre un sistema de archivos incompleto o dañado y no podrá usarse para arrancar.
+
+Vuelve a ejecutar la operación para escribirla correctamente.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>El dispositivo seleccionado contiene el sistema en ejecución y no se puede sobrescribir.</translation>
     </message>
 </context>
 <context>

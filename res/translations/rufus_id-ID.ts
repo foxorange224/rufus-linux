@@ -249,6 +249,10 @@ Pastikan 7z terpasang dan arsipnya valid.</translation>
         <source>Writing partition boot record...</source>
         <translation>Menulis rekaman boot partisi...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>Berkas bootloader yang diperlukan tidak ada. Pasang berkas tersebut lalu coba lagi.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1126,6 +1130,72 @@ Gunakan drive asli dari merek ternama.</translation>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>Perangkat sistem</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>Perangkat yang dipilih berisi sistem yang sedang berjalan.
+Rufus tidak akan menimpanya.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>Berkas bootloader tidak ada</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS memerlukan &apos;grldr&apos; dan &apos;grldr.mbr&apos;.
+Pasang paket grub4dos lalu coba lagi.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>Citra UEFI:NTFS disertakan bersama Rufus.
+Pasang ulang aplikasi lalu coba lagi.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>Dibatalkan - Drive Ditulis Sebagian</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Operasi dibatalkan setelah data sudah ditulis ke drive.
+
+Drive sekarang ditulis sebagian: mungkin gagal di-mount, menampilkan sistem berkas yang tidak lengkap atau rusak, dan tidak dapat digunakan untuk booting.
+
+Jalankan operasi lagi untuk menulisnya dengan benar.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>Drive Ditulis Sebagian</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Operasi gagal setelah data sudah ditulis ke drive.
+
+%1
+
+Drive sekarang ditulis sebagian: mungkin gagal di-mount, menampilkan sistem berkas yang tidak lengkap atau rusak, dan tidak dapat digunakan untuk booting.
+
+Jalankan operasi lagi untuk menulisnya dengan benar.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>Perangkat yang dipilih berisi sistem yang sedang berjalan dan tidak dapat ditimpa.</translation>
     </message>
 </context>
 <context>

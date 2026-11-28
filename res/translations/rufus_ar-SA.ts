@@ -249,6 +249,10 @@ Make sure 7z is installed and the archive is valid.</source>
         <source>Writing partition boot record...</source>
         <translation>كتابة سجل إقلاع القسم...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>ملفات محمّل الإقلاع المطلوبة مفقودة. ثبّتها ثم حاول مرة أخرى.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1126,6 +1130,72 @@ Use a genuine drive from a reputable brand.</source>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>جهاز النظام</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>يحتوي الجهاز المحدد على النظام قيد التشغيل.
+لن يقوم Rufus بالكتابة فوقه.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>ملفات محمّل الإقلاع مفقودة</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>يتطلب GRUB4DOS الملفين &apos;grldr&apos; و&apos;grldr.mbr&apos;.
+ثبّت حزمة grub4dos ثم حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>صورة UEFI:NTFS مرفقة مع Rufus.
+أعد تثبيت التطبيق ثم حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>أُلغيت - تمت كتابة محرك الأقراص جزئيًا</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>أُلغيت العملية بعد كتابة بيانات على محرك الأقراص بالفعل.
+
+محرك الأقراص مكتوب جزئيًا الآن: قد يفشل في التحميل، وقد يُظهر نظام ملفات غير مكتمل أو تالفًا، ولا يمكن استخدامه للإقلاع.
+
+أعد تشغيل العملية لكتابته بشكل صحيح.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>تمت كتابة محرك الأقراص جزئيًا</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>فشلت العملية بعد كتابة بيانات على محرك الأقراص بالفعل.
+
+%1
+
+محرك الأقراص مكتوب جزئيًا الآن: قد يفشل في التحميل، وقد يُظهر نظام ملفات غير مكتمل أو تالفًا، ولا يمكن استخدامه للإقلاع.
+
+أعد تشغيل العملية لكتابته بشكل صحيح.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>يحتوي الجهاز المحدد على النظام قيد التشغيل ولا يمكن الكتابة فوقه.</translation>
     </message>
 </context>
 <context>

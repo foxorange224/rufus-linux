@@ -249,6 +249,10 @@ Stellen Sie sicher, dass 7z installiert und das Archiv gültig ist.</translation
         <source>Writing partition boot record...</source>
         <translation>Schreibe Partition-Boot-Record...</translation>
     </message>
+    <message>
+        <source>Required bootloader files are missing. Install them and try again.</source>
+        <translation>Die erforderlichen Bootloader-Dateien fehlen. Installieren Sie sie und versuchen Sie es erneut.</translation>
+    </message>
 </context>
 <context>
     <name>LogDialog</name>
@@ -1125,6 +1129,72 @@ Verwenden Sie ein Originalgerät einer seriösen Marke.</translation>
         <location filename="../../src/ui/MainWindow.cpp" line="3100"/>
         <source>UEFI:NTFS</source>
         <translation>UEFI:NTFS</translation>
+    </message>
+    <message>
+        <source>System device</source>
+        <translation>Systemdatenträger</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system.
+Rufus will not overwrite it.</source>
+        <translation>Das ausgewählte Gerät enthält das laufende System.
+Rufus wird es nicht überschreiben.</translation>
+    </message>
+    <message>
+        <source>Missing bootloader files</source>
+        <translation>Fehlende Bootloader-Dateien</translation>
+    </message>
+    <message>
+        <source>GRUB4DOS requires &apos;grldr&apos; and &apos;grldr.mbr&apos;.
+Install the grub4dos package and try again.</source>
+        <translation>GRUB4DOS benötigt &apos;grldr&apos; und &apos;grldr.mbr&apos;.
+Installieren Sie das Paket grub4dos und versuchen Sie es erneut.</translation>
+    </message>
+    <message>
+        <source>The UEFI:NTFS image is bundled with Rufus.
+Reinstall the application and try again.</source>
+        <translation>Das UEFI:NTFS-Abbild ist in Rufus enthalten.
+Installieren Sie die Anwendung neu und versuchen Sie es erneut.</translation>
+    </message>
+    <message>
+        <source>Cancelled - Drive Partially Written</source>
+        <translation>Abgebrochen - Laufwerk teilweise beschrieben</translation>
+    </message>
+    <message>
+        <source>The operation was cancelled after data had already been written to the drive.
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Der Vorgang wurde abgebrochen, nachdem bereits Daten auf das Laufwerk geschrieben wurden.
+
+Das Laufwerk ist jetzt teilweise beschrieben: Es lässt sich möglicherweise nicht einbinden, zeigt ein unvollständiges oder beschädigtes Dateisystem und kann nicht zum Starten verwendet werden.
+
+Führen Sie den Vorgang erneut aus, um es ordnungsgemäß zu beschreiben.</translation>
+    </message>
+    <message>
+        <source>Drive Partially Written</source>
+        <translation>Laufwerk teilweise beschrieben</translation>
+    </message>
+    <message>
+        <source>The operation failed after data had already been written to the drive.
+
+%1
+
+The drive is now partially written: it may fail to mount, may show an incomplete or corrupt file system and cannot be used to boot.
+
+Run the operation again to write it properly.</source>
+        <translation>Der Vorgang ist fehlgeschlagen, nachdem bereits Daten auf das Laufwerk geschrieben wurden.
+
+%1
+
+Das Laufwerk ist jetzt teilweise beschrieben: Es lässt sich möglicherweise nicht einbinden, zeigt ein unvollständiges oder beschädigtes Dateisystem und kann nicht zum Starten verwendet werden.
+
+Führen Sie den Vorgang erneut aus, um es ordnungsgemäß zu beschreiben.</translation>
+    </message>
+    <message>
+        <source>The selected device contains the running system and cannot be overwritten.</source>
+        <translation>Das ausgewählte Gerät enthält das laufende System und kann nicht überschrieben werden.</translation>
     </message>
 </context>
 <context>
