@@ -1,4 +1,5 @@
 #include "PartitionManager.h"
+#include "DriveWriter.h"
 #include "core/ImageHandler.h"
 #include "core/QProc.h"
 #include <QProcess>
@@ -258,31 +259,28 @@ QString PartitionManager::partitionDevice(const QString &devicePath, int num) {
 
 bool PartitionManager::clearDevice(const QString &devicePath) {
     // Same as original Rufus: "Zeroed 8 MB at the top of the drive"
-    // (clears MBR/PBR/GPT headers, partition tables and boot code).
-    QProcess dd;
-    dd.start("dd", {"if=/dev/zero", "of=" + devicePath, "bs=1M", "count=8", "status=none"});
-    if (!dd.waitForFinished(30000))
-        return false;
-    bool ok = (dd.exitCode() == 0);
+    // (clears MBR/PBR/GPT headers, partition tables and boot code) and
+    // "Zeroed 1 MB at the end of the drive" (clears the GPT backup header + 
+    // partition entries and any trailing PBR/boot structures).
+    // Both go through DriveWriter instead of an external dd, so a failed
+    // write is reported as such and fsync'd before the next step.
+    bool ok = DriveWriter::writeZeros(devicePath, 8 * kMib).success;
 
-    // Same as original Rufus: "Zeroed 1 MB at the end of the drive"
-    // (clears the GPT backup header + partition entries and any
-    // trailing PBR/boot structures).
     qint64 devSize = getDeviceSize(devicePath);
     if (devSize > 0 && devSize >= 2LL * kMib) {
-        qint64 lastSector = devSize / 512;
-        QProcess dd2;
-        dd2.start("dd", {"if=/dev/zero", "of=" + devicePath, "bs=512",
-                          "seek=" + QString::number(lastSector - 2048),
-                          "count=2048", "status=none"});
-        dd2.waitForFinished(30000);
+        if (!DriveWriter::writeZerosAt(devicePath, devSize - kMib, kMib).success)
+            ok = false;
     }
 
-    // Wipe filesystem signatures
+    // Wipe filesystem signatures: a failure here leaves a stale signature
+    // that makes the drive mount as its previous file system, so it is not
+    // silently ignored.
     QProcess wipefs;
     wipefs.start("wipefs", {"-a", devicePath});
     if (!wipefs.waitForFinished(10000))
         return false;
+    if (wipefs.exitStatus() != QProcess::NormalExit || wipefs.exitCode() != 0)
+        ok = false;
 
     return ok;
 }

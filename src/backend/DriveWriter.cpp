@@ -298,6 +298,110 @@ WriteResult DriveWriter::writeZeros(const QString &devicePath, qint64 numBytes,
     return result;
 }
 
+WriteResult DriveWriter::writeZerosAt(const QString &devicePath, qint64 offset,
+                                      qint64 numBytes) {
+    WriteResult result;
+    result.totalBytes = numBytes;
+    if (numBytes <= 0)
+        return result;
+
+    int fd = openDeviceRaw(devicePath, /*write=*/true);
+    if (fd < 0) {
+        result.errorMessage = QStringLiteral("Cannot open device: %1").arg(strerror(errno));
+        return result;
+    }
+
+    char *buffer = allocAlignedBuffer();
+    std::memset(buffer, 0, kBufSize);
+
+    QElapsedTimer timer;
+    timer.start();
+    qint64 done = 0;
+    while (done < numBytes) {
+        qint64 chunk = qMin(kBufSize, numBytes - done);
+        qint64 w = ::pwrite(fd, buffer, chunk, offset + done);
+        if (w <= 0) {
+            if (w < 0 && errno == EINTR)
+                continue;
+            result.errorMessage = QStringLiteral("Write failed at offset %1: %2")
+                .arg(offset + done).arg(strerror(errno));
+            break;
+        }
+        done += w;
+    }
+
+    std::free(buffer);
+    ::fsync(fd);
+    ::close(fd);
+
+    result.bytesWritten = done;
+    result.elapsedSeconds = timer.elapsed() / 1000.0;
+    result.success = (done >= numBytes);
+    return result;
+}
+
+WriteResult DriveWriter::writeFileAt(const QString &filePath,
+                                     const QString &devicePath, qint64 offset,
+                                     qint64 maxBytes) {
+    WriteResult result;
+
+    QFile source(filePath);
+    if (!source.open(QIODevice::ReadOnly)) {
+        result.errorMessage = QStringLiteral("Cannot open %1: %2")
+            .arg(filePath, source.errorString());
+        return result;
+    }
+
+    qint64 limit = source.size();
+    if (maxBytes > 0)
+        limit = qMin(limit, maxBytes);
+    result.totalBytes = limit;
+
+    int fd = openDeviceRaw(devicePath, /*write=*/true);
+    if (fd < 0) {
+        result.errorMessage = QStringLiteral("Cannot open device: %1").arg(strerror(errno));
+        return result;
+    }
+
+    char *buffer = allocAlignedBuffer();
+    QElapsedTimer timer;
+    timer.start();
+    qint64 done = 0;
+    bool failed = false;
+    while (!source.atEnd() && done < limit) {
+        qint64 want = qMin(kBufSize, limit - done);
+        qint64 n = source.read(buffer, want);
+        if (n <= 0)
+            break;
+        qint64 written = 0;
+        while (written < n) {
+            qint64 w = ::pwrite(fd, buffer + written, n - written,
+                                offset + done + written);
+            if (w < 0) {
+                if (errno == EINTR)
+                    continue;
+                result.errorMessage = QStringLiteral("Write failed at offset %1: %2")
+                    .arg(offset + done + written).arg(strerror(errno));
+                failed = true;
+                break;
+            }
+            written += w;
+        }
+        if (failed)
+            break;
+        done += written;
+    }
+
+    std::free(buffer);
+    ::fsync(fd);
+    ::close(fd);
+
+    result.bytesWritten = done;
+    result.elapsedSeconds = timer.elapsed() / 1000.0;
+    result.success = !failed && done >= limit;
+    return result;
+}
+
 WriteResult DriveWriter::writeSparse(const QString &imagePath, const QString &devicePath,
                                      std::function<void(qint64)> progressCallback) {
     // For sparse files, we can use seek to skip zero blocks

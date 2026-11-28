@@ -1,4 +1,5 @@
 #include "BootloaderInstaller.h"
+#include "DriveWriter.h"
 #include "core/QProc.h"
 #include <QProcess>
 #include <QDir>
@@ -45,13 +46,11 @@ static QString findGptMbrBin() {
 }
 
 static bool writeMbr(const QString &devicePath, const QString &mbrFile) {
-    // Write first 440 bytes of MBR
-    QProcess dd;
-    dd.start("dd", {"if=" + mbrFile, "of=" + devicePath,
-                     "bs=440", "count=1", "status=none", "conv=notrunc"});
-    if (!dd.waitForFinished(10000))
-        return false;
-    return dd.exitCode() == 0;
+    // Write the first 440 bytes of the MBR (the bootstrap code area, which
+    // is what syslinux/grub MBR images carry). Written through DriveWriter
+    // so it shares the O_SYNC + error reporting of every other write
+    // instead of shelling out to dd.
+    return DriveWriter::writeFileAt(mbrFile, devicePath, 0, 440).success;
 }
 
 BootloaderResult BootloaderInstaller::installSyslinux(const QString &devicePath,
@@ -236,13 +235,17 @@ BootloaderResult BootloaderInstaller::installMbr(const QString &devicePath,
 BootloaderResult BootloaderInstaller::writeZeroMbr(const QString &devicePath) {
     BootloaderResult result;
     result.type = "zero";
-    QProcess dd;
-    dd.start("dd", {"if=/dev/zero", "of=" + devicePath, "bs=440", "count=1", "status=none", "conv=notrunc"});
-    if (dd.waitForFinished(10000) && dd.exitCode() == 0) {
+    // 440 zero bytes over the bootstrap area, leaving the partition table
+    // and the 0x55AA signature alone (same effect as the old dd with
+    // conv=notrunc).
+    WriteResult write = DriveWriter::writeZeros(devicePath, 440);
+    if (write.success) {
         result.success = true;
         result.targetPath = devicePath;
     } else {
-        result.errorMessage = "Failed to write zero MBR";
+        result.errorMessage = write.errorMessage.isEmpty()
+            ? QStringLiteral("Failed to write zero MBR")
+            : QStringLiteral("Failed to write zero MBR: %1").arg(write.errorMessage);
     }
     return result;
 }
@@ -409,6 +412,11 @@ BootloaderResult BootloaderInstaller::installFreeDos(const QString &devicePath,
         result.errorMessage = "Failed to copy FreeDOS files";
         return result;
     }
+    if (cp.exitCode() != 0) {
+        result.errorMessage = QStringLiteral("Failed to copy FreeDOS files: %1")
+            .arg(QString::fromUtf8(cp.readAllStandardError()).trimmed());
+        return result;
+    }
 
     // Install syslinux for boot
     BootloaderResult syslinuxResult = installSyslinux(devicePath, mountPoint, nullptr, isCancelled);
@@ -467,17 +475,14 @@ BootloaderResult BootloaderInstaller::installGrub4Dos(const QString &devicePath,
 
     // Write GRLDR.MBR to the device
     if (QFileInfo::exists(grldrMbr)) {
-        QProcess dd;
-        dd.start("dd", {"if=" + grldrMbr, "of=" + devicePath,
-                         "bs=440", "count=1", "status=none", "conv=notrunc"});
-        if (!dd.waitForFinished(10000) || dd.exitCode() != 0) {
-            // Try writing full 512 bytes
-            dd.start("dd", {"if=" + grldrMbr, "of=" + devicePath,
-                             "bs=512", "count=1", "status=none", "conv=notrunc"});
-            dd.waitForFinished(10000);
-        }
+        // 440 bytes of bootstrap code first; some grldr.mbr builds are
+        // meant to be written whole (512 bytes), so retry with the full
+        // sector if the short write fails.
+        WriteResult write = DriveWriter::writeFileAt(grldrMbr, devicePath, 0, 440);
+        if (!write.success)
+            write = DriveWriter::writeFileAt(grldrMbr, devicePath, 0, 512);
 
-        if (dd.exitCode() == 0) {
+        if (write.success) {
             result.success = true;
             result.targetPath = devicePath;
             if (progressCallback) progressCallback(50);
@@ -560,9 +565,15 @@ BootloaderResult BootloaderInstaller::installUefiNtfs(const QString &devicePath,
     QProcess mountImg;
     mountImg.start("mount", QStringList({"-o", "loop,ro", uefiNtfsImg, tmpDir.path()}));
     if (!mountImg.waitForFinished(10000) || mountImg.exitCode() != 0) {
-        // Try fuseiso
+        // Try fuseiso. A failed mount here would otherwise be discovered
+        // only later, as a missing bootx64.efi; report it at the source.
         mountImg.start("fuseiso", QStringList({uefiNtfsImg, tmpDir.path()}));
-        mountImg.waitForFinished(10000);
+        if (!mountImg.waitForFinished(10000) ||
+            mountImg.exitStatus() != QProcess::NormalExit ||
+            mountImg.exitCode() != 0) {
+            result.errorMessage = "Failed to mount the UEFI:NTFS image";
+            return result;
+        }
     }
 
     // Create EFI boot directory
