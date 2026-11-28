@@ -678,7 +678,7 @@ int main(int argc, char *argv[]) {
         Localization::init(QApplication::applicationDirPath());
 
         if (hasElevatedFlag(argc, argv)) {
-            QMessageBox::critical(nullptr,
+            MsgBox::critical(nullptr,
                 QCoreApplication::translate("main", "Rufus - Administrator Required"),
                 QCoreApplication::translate("main",
                     "The administrator authentication was cancelled or failed.\n\n"
@@ -688,7 +688,7 @@ int main(int argc, char *argv[]) {
         }
 
         if (QStandardPaths::findExecutable(QStringLiteral("pkexec")).isEmpty()) {
-            QMessageBox::critical(nullptr,
+            MsgBox::critical(nullptr,
                 QCoreApplication::translate("main", "Rufus - Administrator Required"),
                 QCoreApplication::translate("main",
                     "Cannot run Rufus without administrator privileges, and pkexec "
