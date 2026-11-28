@@ -272,6 +272,12 @@ void Settings::sync() {
     struct passwd *pw = getpwuid(static_cast<uid_t>(uid));
     const gid_t gid = pw ? pw->pw_gid : static_cast<gid_t>(-1);
     const QString file = m_settings->fileName();
-    if (!file.isEmpty())
-        ::chown(QFile::encodeName(file).constData(), static_cast<uid_t>(uid), gid);
+    // A failed chown only means the user cannot edit their own settings, so
+    // it must not abort anything; the failure is reported instead of ignored
+    // (the compiler flags unused results on purpose).
+    if (!file.isEmpty() &&
+        ::chown(QFile::encodeName(file).constData(), static_cast<uid_t>(uid), gid) != 0) {
+        qWarning("Could not hand %s back to uid %u: %s",
+                 qPrintable(file), uid, strerror(errno));
+    }
 }
