@@ -27,13 +27,15 @@ Depends: ${shlibs:Depends},
          p7zip-full,
          xorriso,
          syslinux,
-         syslinux-common
+         syslinux-common,
+         gzip,
+         bzip2,
+         xz-utils,
+         zstd
 Recommends: grub-pc-bin,
             grub-efi-amd64-bin,
             fuseiso,
-            ms-sys,
-            zstd,
-            xz-utils
+            ms-sys
 Description: create bootable USB drives from ISO and IMG images
  Rufus writes ISO and IMG images to USB drives, either by copying the
  image byte for byte (DD mode) or by partitioning and formatting the drive
