@@ -307,8 +307,13 @@ bool PartitionManager::createPartitionTable(const QString &devicePath, Partition
     // Use parted for GPT (more reliable), sfdisk for MBR
     if (scheme == PartitionScheme::GPT) {
         bool partedRan = false;
-        if (execParted({"-s", devicePath, "mklabel", "gpt"}, &partedRan))
+        if (execParted({"-s", devicePath, "mklabel", "gpt"}, &partedRan)) {
+            // The label was written: the drive already differs from what the
+            // user started with, even though this call succeeded.
+            if (deviceTouched)
+                *deviceTouched = true;
             return true;
+        }
         // parted rewrites the label in place, so a failed run may still have
         // changed the device.
         if (deviceTouched && partedRan)
@@ -324,11 +329,11 @@ bool PartitionManager::createPartitionTable(const QString &devicePath, Partition
     sfdisk.write(QByteArray("label: ") + typeStr.toUtf8() + "\n");
     sfdisk.closeWriteChannel();
     const bool sfdiskRan = sfdisk.waitForFinished(10000);
-    // sfdisk rewrites the label in place, so a run that failed may still have
-    // changed the device. Not being installed is the only outcome that is
-    // guaranteed to have written nothing (sfdisk ships in util-linux, an
-    // unconditional dependency).
-    if (deviceTouched && sfdiskRan && sfdisk.error() != QProcess::FailedToStart)
+    // sfdisk rewrites the label in place, so a run that failed or timed out
+    // may still have changed the device. Not being installed is the only
+    // outcome that is guaranteed to have written nothing (sfdisk ships in
+    // util-linux, an unconditional dependency).
+    if (deviceTouched && sfdisk.error() != QProcess::FailedToStart)
         *deviceTouched = true;
     if (sfdiskRan && sfdisk.exitCode() == 0)
         goto done;
