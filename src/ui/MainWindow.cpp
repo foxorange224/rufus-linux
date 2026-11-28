@@ -1925,7 +1925,8 @@ void MainWindow::onHashFinished() {
     MsgBox::information(this, tr("Image Hashes"), result);
 }
 
-void MainWindow::onFormatFinished(bool success, const QString &message, bool fakeFlash) {
+void MainWindow::onFormatFinished(bool success, const QString &message,
+                                  bool fakeFlash, bool partiallyWritten) {
     m_isRunning = false;
     m_autoRefreshTimer->start();
     setControlsEnabled(true);
@@ -1992,6 +1993,27 @@ void MainWindow::onFormatFinished(bool success, const QString &message, bool fak
                    "it reports more storage capacity than it actually has.\n"
                    "Data written beyond the real capacity will be lost.\n"
                    "Use a genuine drive from a reputable brand."));
+        }
+    } else if (partiallyWritten) {
+        // The worker got past the first destructive write, so the drive is
+        // not "untouched, try again later": it now holds a half-written
+        // partition table, file system or image and must be redone.
+        if (message.contains("cancelled", Qt::CaseInsensitive)) {
+            MsgBox::warning(this, tr("Cancelled - Drive Partially Written"),
+                tr("The operation was cancelled after data had already been "
+                   "written to the drive.\n\n"
+                   "The drive is now partially written: it may fail to mount, "
+                   "may show an incomplete or corrupt file system and cannot "
+                   "be used to boot.\n\n"
+                   "Run the operation again to write it properly."));
+        } else {
+            MsgBox::warning(this, tr("Drive Partially Written"),
+                tr("The operation failed after data had already been written "
+                   "to the drive.\n\n%1\n\n"
+                   "The drive is now partially written: it may fail to mount, "
+                   "may show an incomplete or corrupt file system and cannot "
+                   "be used to boot.\n\n"
+                   "Run the operation again to write it properly.").arg(message));
         }
     } else if (message.contains("cancelled", Qt::CaseInsensitive)) {
         MsgBox::information(this, tr("Cancelled"), message);

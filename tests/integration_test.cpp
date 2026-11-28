@@ -9,6 +9,8 @@
 // Exits 0 on success, 1 on failure, 77 when it cannot run.
 
 #include "DeviceManager.h"
+#include "worker/FormatWorker.h"
+#include "backend/DriveWriter.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -35,6 +37,74 @@ static void check(bool condition, const QString &what) {
         std::printf("FAIL - %s\n", label.constData());
         ++g_failures;
     }
+}
+
+// Fills the first 64 KiB of the backing file with 0xAA so any write the
+// worker makes to the device becomes visible when it is read back.
+static bool writePattern(const QString &path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadWrite))
+        return false;
+    if (f.seek(0) != 0)
+        return false;
+    const QByteArray pattern(64 * 1024, char(0xAA));
+    const bool ok = f.write(pattern) == pattern.size();
+    f.close();
+    return ok;
+}
+
+static bool patternIntact(const QString &path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+    const QByteArray head = f.read(64 * 1024);
+    f.close();
+    if (head.size() != 64 * 1024)
+        return false;
+    for (char c : head) {
+        if (static_cast<unsigned char>(c) != 0xAA)
+            return false;
+    }
+    return true;
+}
+
+// The worker must refuse a device the UI marked as the system disk, and it
+// must do so before opening the device: the backing file keeps its pattern.
+static void checkWorkerRefusesSystemDevice(const QString &loopPath,
+                                          const QString &imagePath) {
+    check(writePattern(imagePath),
+          QStringLiteral("the backing file is filled with a test pattern"));
+
+    DeviceInfo device = DeviceManager::getDevice(loopPath);
+    device.isSystem = true;   // pretend the drive holds the running system
+
+    FormatWorker::Config config;
+    config.targetDevice = device;
+    config.mode = FormatWorker::Mode::FormatOnly;
+    config.filesystem = FileSystem::FAT32;
+
+    FormatWorker worker;
+    worker.setConfig(config);
+
+    bool gotResult = false;
+    bool reportedSuccess = true;
+    QString reportedMessage;
+    QObject::connect(&worker, &FormatWorker::finished,
+                     [&](bool success, const QString &message, bool, bool) {
+                         gotResult = true;
+                         reportedSuccess = success;
+                         reportedMessage = message;
+                     });
+
+    worker.run();
+
+    check(gotResult, QStringLiteral("the worker reports a result for a system disk"));
+    check(!reportedSuccess, QStringLiteral("the worker aborts on a system disk"));
+    check(reportedMessage.contains(QStringLiteral("system disk")),
+          QStringLiteral("the abort message names the system disk (%1)")
+              .arg(reportedMessage));
+    check(patternIntact(imagePath),
+          QStringLiteral("the worker does not touch the device before aborting"));
 }
 
 static bool run(const QString &program, const QStringList &args,
@@ -121,6 +191,8 @@ int main(int argc, char *argv[]) {
                 listed = true;
         }
         check(listed, QStringLiteral("enumerate() lists the virtual drive"));
+
+        checkWorkerRefusesSystemDevice(loopPath, imagePath);
 
         if (g_failures > 0)
             result = 1;

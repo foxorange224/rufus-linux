@@ -6,6 +6,7 @@
 
 #include "Hash.h"
 #include "DeviceManager.h"
+#include "TargetGuard.h"
 
 #include <QByteArray>
 #include <QCoreApplication>
@@ -111,6 +112,69 @@ static void checkPartitionPaths() {
           QStringLiteral("MMC partition path is /dev/mmcblkXpN"));
 }
 
+static void checkTargetGuard() {
+    DeviceInfo drive;
+    drive.path = QStringLiteral("/dev/sdz");
+    drive.size = 8LL * 1024 * 1024 * 1024;
+    drive.serial = QStringLiteral("0123456789ABCDEF");
+
+    // A normal, removable, non-system device with root is accepted.
+    check(TargetGuard::checkTarget(drive, true).isEmpty(),
+          QStringLiteral("checkTarget() accepts a removable drive as root"));
+
+    DeviceInfo system = drive;
+    system.isSystem = true;
+    check(TargetGuard::checkTarget(system, true).contains(QStringLiteral("system disk")),
+          QStringLiteral("checkTarget() refuses the system disk"));
+
+    DeviceInfo readonly = drive;
+    readonly.isReadOnly = true;
+    check(!TargetGuard::checkTarget(readonly, true).isEmpty(),
+          QStringLiteral("checkTarget() refuses a read-only device"));
+
+    check(!TargetGuard::checkTarget(drive, false).isEmpty(),
+          QStringLiteral("checkTarget() refuses to write without root"));
+
+    DeviceInfo empty;
+    check(!TargetGuard::checkTarget(empty, true).isEmpty(),
+          QStringLiteral("checkTarget() refuses an empty device path"));
+
+    DeviceInfo traversal = drive;
+    traversal.path = QStringLiteral("/dev/../etc/passwd");
+    check(!TargetGuard::checkTarget(traversal, true).isEmpty(),
+          QStringLiteral("checkTarget() refuses a non-/dev path"));
+
+    DeviceInfo zeroSize = drive;
+    zeroSize.size = 0;
+    check(!TargetGuard::checkTarget(zeroSize, true).isEmpty(),
+          QStringLiteral("checkTarget() refuses a zero-sized device"));
+
+    // Identity: the device captured at selection time vs. a fresh probe.
+    check(TargetGuard::checkIdentity(drive, drive).isEmpty(),
+          QStringLiteral("checkIdentity() accepts an unchanged device"));
+
+    DeviceInfo missing;
+    check(TargetGuard::checkIdentity(drive, missing)
+              .contains(QStringLiteral("no longer present")),
+          QStringLiteral("checkIdentity() reports a detached device"));
+
+    DeviceInfo resized = drive;
+    resized.size = drive.size / 2;
+    check(!TargetGuard::checkIdentity(drive, resized).isEmpty(),
+          QStringLiteral("checkIdentity() reports a re-enumerated device"));
+
+    DeviceInfo otherSerial = drive;
+    otherSerial.serial = QStringLiteral("FEDCBA9876543210");
+    check(!TargetGuard::checkIdentity(drive, otherSerial).isEmpty(),
+          QStringLiteral("checkIdentity() reports a different serial"));
+
+    DeviceInfo becameSystem = drive;
+    becameSystem.isSystem = true;
+    check(TargetGuard::checkIdentity(drive, becameSystem)
+              .contains(QStringLiteral("system disk")),
+          QStringLiteral("checkIdentity() catches a device that became the system disk"));
+}
+
 static void checkEnumeration() {
     // enumerate() must never hand back an entry the rest of the UI cannot
     // use: a real /dev path with a size. It must also not return loop
@@ -136,6 +200,7 @@ int main(int argc, char *argv[]) {
     checkHashes();
     checkFileHashing();
     checkPartitionPaths();
+    checkTargetGuard();
     checkEnumeration();
 
     if (g_failures == 0) {

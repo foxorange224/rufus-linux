@@ -2,6 +2,7 @@
 #include "core/BadBlocks.h"
 #include "core/QProc.h"
 #include "backend/Mounter.h"
+#include "backend/TargetGuard.h"
 #include <QElapsedTimer>
 #include <fcntl.h>
 #include <unistd.h>
@@ -302,7 +303,7 @@ void FormatWorker::run() {
         message = msg;
         emit logMessage(msg, 1);
         setProgress(100);
-        emit finished(false, msg, m_fakeFlashDetected);
+        emit finished(false, msg, m_fakeFlashDetected, m_deviceTouched);
     };
 
     auto done = [&]() {
@@ -330,6 +331,30 @@ void FormatWorker::run() {
     } else {
         emit statusBarMessage(tr("Using image: %1")
             .arg(QFileInfo(m_config.imagePath).fileName()));
+    }
+
+    // ── Step 0: re-validate the target device ──
+    // The device was checked when it was selected, but that may be minutes
+    // (or a re-plug, a kernel renumbering or a pkexec round-trip) ago. Every
+    // destructive step below relies on this check, so it is repeated here
+    // against a fresh enumeration instead of trusting the earlier one.
+    {
+        QString refusal =
+            TargetGuard::checkTarget(m_config.targetDevice, geteuid() == 0);
+        if (refusal.isEmpty()) {
+            const DeviceInfo current =
+                DeviceManager::getDevice(m_config.targetDevice.path);
+            refusal = TargetGuard::checkIdentity(m_config.targetDevice, current);
+            if (refusal.isEmpty()) {
+                emit logMessage(QStringLiteral("Target device re-validated: %1 "
+                                               "(%2 bytes)")
+                    .arg(current.path).arg(current.size), 0);
+            }
+        }
+        if (!refusal.isEmpty()) {
+            fail(refusal);
+            return;
+        }
     }
 
     // Unmount all partitions on the device
@@ -509,6 +534,7 @@ bool FormatWorker::writeImageDD() {
     // Show the operation name inside the progress bar, next to the
     // percentage ("Writing image in DD mode: 42%").
     emit statusChanged(tr("Writing image in DD mode..."));
+    m_deviceTouched = true;
 
     // For DD mode, first unmount everything
     DeviceManager::unmountPartitions(m_config.targetDevice.path);
@@ -557,6 +583,11 @@ bool FormatWorker::checkBadBlocksPass() {
         ? BadBlocks::Mode::ReadWrite
         : BadBlocks::Mode::Read;
 
+    // A write+verify pass overwrites the whole device: from here on a
+    // failure leaves it partially written.
+    if (mode == BadBlocks::Mode::ReadWrite)
+        m_deviceTouched = true;
+
     BadBlockResult result = BadBlocks::check(
         m_config.targetDevice.path, 0, mode,
         [this](int p) { setProgress(p / 2); },
@@ -579,12 +610,14 @@ bool FormatWorker::checkBadBlocksPass() {
 // ─── Zero MBR/GPT ──────────────────────────────────────────────────
 bool FormatWorker::zeroMbr() {
     emit statusChanged(tr("Clearing device..."));
+    m_deviceTouched = true;
     return PartitionManager::clearDevice(m_config.targetDevice.path);
 }
 
 // ─── Create partition table ────────────────────────────────────────
 bool FormatWorker::createPartitionTable() {
     emit statusChanged(tr("Creating partition table..."));
+    m_deviceTouched = true;
 
     PartitionScheme scheme = m_config.scheme;
     if (m_config.targetType == TargetSystemType::UEFI && scheme == PartitionScheme::MBR)
@@ -1568,10 +1601,9 @@ bool FormatWorker::writeSbr() {
     if (m_config.bootloaderType == "grub4dos") {
         const QString grldrMbr = resolveDataFile(QStringLiteral("grldr.mbr"));
         if (!grldrMbr.isEmpty()) {
-            QProcess dd;
-            dd.start("dd", {"if=" + grldrMbr, "of=" + partPath,
-                             "bs=512", "count=1", "status=none", "conv=notrunc"});
-            if (dd.waitForFinished(10000) && dd.exitCode() == 0) {
+            // One sector at offset 0, written through DriveWriter so the
+            // error is reported the same way as every other low-level write.
+            if (DriveWriter::writeFileAt(grldrMbr, partPath, 0, 512).success) {
                 emit logMessage(QStringLiteral("GRUB4DOS SBR written"), 0);
                 return true;
             }

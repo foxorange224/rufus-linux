@@ -13,6 +13,7 @@ add_test(NAME rufus_smoke COMMAND rufus_smoke_test)
 add_executable(rufus_integration_test integration_test.cpp)
 target_link_libraries(rufus_integration_test PRIVATE
     rufus_backend
+    rufus_worker
     rufus_core
     Qt6::Core
 )

@@ -85,7 +85,12 @@ signals:
     void progressText(const QString &text);
     void logMessage(const QString &message, int type = 0);
     void deviceProgress(qint64 current, qint64 total);
-    void finished(bool success, const QString &message, bool fakeFlash = false);
+    // `partiallyWritten` is true when the operation failed or was cancelled
+    // after the first destructive write: the drive is then left in a
+    // half-written, unusable state and the UI has to say so instead of
+    // reporting a plain failure.
+    void finished(bool success, const QString &message, bool fakeFlash = false,
+                  bool partiallyWritten = false);
     void statusChanged(const QString &status);
     // Detail line rendered in the window status bar while the operation
     // runs ("Usando la imagen: arch.iso", "Extrayendo: <ruta>/<archivo>",
@@ -134,6 +139,9 @@ private:
     // Set when the fake-flash (speed) check flags the device; the GUI
     // shows a warning dialog when the operation finishes.
     bool m_fakeFlashDetected = false;
+    // Set by the first destructive step (clearing, partitioning or writing
+    // an image). A failure after it means the drive is partially written.
+    bool m_deviceTouched = false;
     // Progress window occupied by the ISO extraction phase (computed in
     // run(), used by mountAndCopyFiles()).
     int m_copyStart = 55;
