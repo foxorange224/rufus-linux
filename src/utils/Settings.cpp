@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QCoreApplication>
 #include <QFileInfo>
+#include <QFile>
 #include <QDebug>
 #include <pwd.h>
 #include <unistd.h>
@@ -219,6 +220,27 @@ void Settings::setStyle(const QString &name) {
     if (m_settings) m_settings->setValue(QStringLiteral("style"), name);
 }
 
+// Started as the platform default before any preference was applied. It is
+// stored process-wide (not in the INI) so Preferences can restore it.
+static QString g_systemStyleName;
+
+void Settings::setSystemStyleName(const QString &name) {
+    g_systemStyleName = name;
+}
+
+QString Settings::systemStyleName() {
+    return g_systemStyleName;
+}
+
+bool Settings::useSystemStyle() const {
+    if (!m_settings) return false;
+    return m_settings->value(QStringLiteral("useSystemStyle"), false).toBool();
+}
+
+void Settings::setUseSystemStyle(bool enabled) {
+    if (m_settings) m_settings->setValue(QStringLiteral("useSystemStyle"), enabled);
+}
+
 bool Settings::firstRun() const {
     if (!m_settings) return true;
     return m_settings->value(QStringLiteral("firstRun"), true).toBool();
@@ -229,5 +251,27 @@ void Settings::setFirstRun(bool done) {
 }
 
 void Settings::sync() {
-    if (m_settings) m_settings->sync();
+    if (!m_settings)
+        return;
+    m_settings->sync();
+
+    // The GUI runs as root, but the settings file lives in the original
+    // user's config directory. Hand it back to that user so they can edit
+    // or delete it without needing root.
+    if (geteuid() != 0 || m_portableMode)
+        return;
+    QByteArray uidStr = qgetenv("SUDO_UID");
+    if (uidStr.isEmpty())
+        uidStr = qgetenv("PKEXEC_UID");
+    if (uidStr.isEmpty())
+        return;
+    bool ok = false;
+    const uint uid = uidStr.toUInt(&ok);
+    if (!ok)
+        return;
+    struct passwd *pw = getpwuid(static_cast<uid_t>(uid));
+    const gid_t gid = pw ? pw->pw_gid : static_cast<gid_t>(-1);
+    const QString file = m_settings->fileName();
+    if (!file.isEmpty())
+        ::chown(QFile::encodeName(file).constData(), static_cast<uid_t>(uid), gid);
 }

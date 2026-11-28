@@ -11,6 +11,8 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
+include(GNUInstallDirs)
+
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Concurrent LinguistTools)
 
 option(RUFUS_BUILD_TESTS "Build smoke/integration tests (require root + a loop device)" OFF)

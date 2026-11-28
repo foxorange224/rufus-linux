@@ -42,6 +42,10 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+    // Opens an image passed on the command line (e.g. by the .desktop
+    // entry when the user double-clicks an ISO).
+    void openImage(const QString &path);
+
 protected:
     void showEvent(QShowEvent *event) override;
     void dragEnterEvent(QDragEnterEvent *event) override;
@@ -97,12 +101,14 @@ private:
     void populateSelectMenu();
     void updateDeviceCountStatus();
     void updateElapsedLabel();
-    void updateFixedSize();
+    void updateFixedSize(bool deferred = true);
     void updateLogPanelSize();
     void updatePartitionSchemeForBootType(BootType bt);
     void updateTargetSystemForScheme();
     void applyImageInfo(const QString &path);
     void updateBootloaderItemState();
+    void updateBottomButtonSizes();
+    void updateProgressBarStyle();
     bool isMsdosBootloader() const {
         return m_bootloaderCombo &&
                m_bootloaderCombo->currentData().toString() == QStringLiteral("msdos");
@@ -195,13 +201,17 @@ private:
     QThread *m_workerThread = nullptr;
     FormatWorker *m_worker = nullptr;
 
-    // Log panel (embedded on the right side, detachable)
+    // Log panel (embedded on the right side, detachable). Starts detached
+    // (top-level window); m_logDetachedSize remembers the size the detached
+    // window last had so attach/detach cycles never drift or accumulate sizes.
     LogDialog *m_logDialog = nullptr;
-    bool m_logAttached = true;
+    bool m_logAttached = false;
+    QSize m_logDetachedSize;
     QVBoxLayout *m_mainLayout = nullptr;
     QHBoxLayout *m_mainHBox = nullptr;
     QWidget *m_formWidget = nullptr;
     QFrame *m_logSeparator = nullptr;
+    bool m_sizeFixPending = false;
 
     // State
     QTimer *m_autoRefreshTimer = nullptr;

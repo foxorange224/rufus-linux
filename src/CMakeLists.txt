@@ -109,15 +109,25 @@ add_custom_command(TARGET rufus POST_BUILD
     COMMENT "Copying uefi-ntfs.img to binary directory"
 )
 
-install(TARGETS rufus RUNTIME DESTINATION bin)
-install(FILES ${QM_FILES} DESTINATION bin/translations)
+install(TARGETS rufus RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${QM_FILES} DESTINATION ${CMAKE_INSTALL_BINDIR}/translations)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/res/freedos DESTINATION share/rufus)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/res/mbr DESTINATION share/rufus)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/res/syslinux DESTINATION share/rufus)
 install(FILES ${CMAKE_SOURCE_DIR}/res/uefi/uefi-ntfs.img
     DESTINATION share/rufus)
-install(FILES ${CMAKE_SOURCE_DIR}/res/ie.rufus.rufus.policy
-    DESTINATION share/polkit-1/actions)
+# The polkit action must name the installed Rufus binary, never
+# /usr/bin/env (which would authorize arbitrary commands as root).
+set(POLKIT_POLICY_IN "${CMAKE_SOURCE_DIR}/res/ie.rufus.rufus.policy.in")
+set(POLKIT_POLICY "${CMAKE_BINARY_DIR}/ie.rufus.rufus.policy")
+configure_file("${POLKIT_POLICY_IN}" "${POLKIT_POLICY}" @ONLY)
+install(FILES "${POLKIT_POLICY}"
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
+
+if(NOT CMAKE_INSTALL_PREFIX STREQUAL "/usr")
+    message(STATUS "Polkit only reads /usr/share/polkit-1/actions; "
+        "use -DCMAKE_INSTALL_PREFIX=/usr for the Rufus-specific action.")
+endif()
 install(FILES ${CMAKE_SOURCE_DIR}/res/ie.rufus.rufus.desktop
     DESTINATION share/applications)
 install(FILES ${CMAKE_SOURCE_DIR}/res/icons/rufus-512.png DESTINATION share/icons/hicolor/512x512/apps RENAME rufus.png)

@@ -32,3 +32,10 @@ Run the following commands in your terminal:
 sh start-build.sh
 ```
 and use it in ./rufus, or use the GitHub release lol
+
+### Optional bootloader files
+
+Rufus no longer downloads bootloaders at runtime. The GRUB4DOS option needs
+`grldr` and `grldr.mbr` from a `grub4dos` package (looked up in
+`/usr/share/grub4dos` and `/usr/local/share/grub4dos`); UEFI:NTFS is bundled
+with the application. Install the package before using those options.

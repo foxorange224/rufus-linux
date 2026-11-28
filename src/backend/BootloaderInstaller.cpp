@@ -538,8 +538,8 @@ BootloaderResult BootloaderInstaller::installUefiNtfs(const QString &devicePath,
     }
 
     if (!QFileInfo::exists(uefiNtfsImg)) {
-        result.errorMessage = "UEFI:NTFS image not found. Download from: "
-                              "https://github.com/pbatard/UEFI-NTFS/releases";
+        result.errorMessage = "UEFI:NTFS image not found. It is bundled with "
+                              "Rufus; reinstall the application.";
         return result;
     }
 

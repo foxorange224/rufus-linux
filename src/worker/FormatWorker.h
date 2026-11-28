@@ -116,7 +116,7 @@ private:
 
     // Bootloader version matching
     bool matchBootloaderVersion(const QString &mountPoint, const ImageInfo &imgInfo);
-    bool downloadBootloaderIfNeeded(const QString &mountPoint);
+    bool checkBootloaderFiles(const QString &mountPoint);
 
     // Utility
     QString mainPartitionPath() const;

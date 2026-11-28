@@ -4,8 +4,145 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
-#include <QStorageInfo>
 #include <QRegularExpression>
+#include <QSet>
+#include <QDateTime>
+
+namespace {
+
+QString sysfsBlockName(const QString &devicePath)
+{
+    if (!devicePath.startsWith(QStringLiteral("/dev/")))
+        return {};
+
+    // /dev/mapper/vg-root and /dev/disk/by-* are symlinks; use the
+    // canonical /dev/dm-N or /dev/sdX name for the sysfs lookup.
+    const QFileInfo info(devicePath);
+    const QString canonical = info.canonicalFilePath();
+    QString path = canonical.isEmpty() ? devicePath : canonical;
+    // findmnt reports a btrfs subvolume as "/dev/sda2[/@]"; the block
+    // device is everything before the bracket.
+    const int subvolume = path.indexOf(QChar('['));
+    if (subvolume > 0)
+        path.truncate(subvolume);
+    if (!path.startsWith(QStringLiteral("/dev/")))
+        return {};
+    return path.mid(5);
+}
+
+void collectBaseDevices(const QString &name, QSet<QString> &out, int depth = 0)
+{
+    if (name.isEmpty() || depth > 8)
+        return;
+
+    const QString sysPath = QStringLiteral("/sys/class/block/") + name;
+    const QFileInfo info(sysPath);
+    if (!info.exists())
+        return;
+
+    // Partition: walk up to the disk that owns it (sda2 -> sda,
+    // nvme0n1p2 -> nvme0n1, mmcblk0p1 -> mmcblk0).
+    if (QFileInfo::exists(sysPath + QStringLiteral("/partition"))) {
+        const QString canonical = info.canonicalFilePath();
+        if (!canonical.isEmpty()) {
+            const QString parent = QFileInfo(canonical).dir().dirName();
+            if (!parent.isEmpty() && parent != name) {
+                collectBaseDevices(parent, out, depth + 1);
+                return;
+            }
+        }
+    }
+
+    // Stacked devices (dm-crypt, LVM, MD, loop): resolve their slaves.
+    const QDir slaves(sysPath + QStringLiteral("/slaves"));
+    const QStringList slaveNames =
+        slaves.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    if (!slaveNames.isEmpty()) {
+        for (const QString &slave : slaveNames)
+            collectBaseDevices(slave, out, depth + 1);
+        return;
+    }
+
+    out.insert(QStringLiteral("/dev/") + name);
+}
+
+// Returns the set of whole disks that back the running system. Cached for
+// a few seconds because enumerate() asks for every block device.
+QSet<QString> systemBaseDevices()
+{
+    static QSet<QString> cached;
+    static qint64 cachedAt = 0;
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (cachedAt != 0 && now - cachedAt < 3000)
+        return cached;
+
+    QSet<QString> result;
+
+    // Mount points that identify the running system. Live distributions
+    // keep / on an overlay/tmpfs and expose the boot medium through one
+    // of the /run/live paths, so those must be included too.
+    const QStringList targets = {
+        QStringLiteral("/"),
+        QStringLiteral("/boot"),
+        QStringLiteral("/boot/efi"),
+        QStringLiteral("/usr"),
+        QStringLiteral("/var"),
+        QStringLiteral("/home"),
+        QStringLiteral("/run/live/medium"),
+        QStringLiteral("/lib/live/mount/medium"),
+        QStringLiteral("/run/archiso/bootmnt"),
+        QStringLiteral("/run/initramfs/live"),
+        QStringLiteral("/cdrom"),
+    };
+
+    for (const QString &target : targets) {
+        if (!QFileInfo::exists(target))
+            continue;
+
+        QProcess findmnt;
+        findmnt.start(QStringLiteral("findmnt"),
+                      {QStringLiteral("-n"), QStringLiteral("-o"),
+                       QStringLiteral("SOURCE"), QStringLiteral("--target"),
+                       target});
+        if (!findmnt.waitForFinished(2000)) {
+            findmnt.kill();
+            findmnt.waitForFinished(1000);
+            continue;
+        }
+        if (findmnt.exitStatus() != QProcess::NormalExit ||
+            findmnt.exitCode() != 0)
+            continue;
+
+        const QString source =
+            QString::fromUtf8(findmnt.readAllStandardOutput())
+                .trimmed()
+                .section(QChar('\n'), 0, 0);
+        if (source.startsWith(QStringLiteral("/dev/")))
+            collectBaseDevices(sysfsBlockName(source), result);
+    }
+
+    // Swap partitions are part of the running system as well.
+    QProcess swap;
+    swap.start(QStringLiteral("findmnt"),
+               {QStringLiteral("-n"), QStringLiteral("-o"),
+                QStringLiteral("SOURCE"), QStringLiteral("-t"),
+                QStringLiteral("swap")});
+    if (swap.waitForFinished(2000) &&
+        swap.exitStatus() == QProcess::NormalExit && swap.exitCode() == 0) {
+        const QList<QByteArray> lines = swap.readAllStandardOutput().split('\n');
+        for (const QByteArray &line : lines) {
+            const QString source = QString::fromUtf8(line).trimmed();
+            if (source.startsWith(QStringLiteral("/dev/")))
+                collectBaseDevices(sysfsBlockName(source), result);
+        }
+    }
+
+    cached = result;
+    cachedAt = now;
+    return cached;
+}
+
+} // namespace
 
 QString DeviceManager::readSysAttr(const QString &sysPath, const QString &attr) {
     QFile f(sysPath + "/" + attr);
@@ -77,14 +214,10 @@ DeviceInfo DeviceManager::parseSysBlock(const QString &sysPath) {
         searchPath = QFileInfo(searchPath).path();
     }
 
-    // Detect if this is the system disk (contains rootfs mount)
-    if (dev.size > 0) {
-        QStorageInfo rootInfo("/");
-        QString rootDev = rootInfo.device();
-        // rootDev might be /dev/sda2, /dev/nvme0n1p2, etc.
-        if (rootDev.startsWith(dev.path) && rootDev != dev.path)
-            dev.isSystem = true;
-    }
+    // Detect whether this whole disk backs /, /boot, /home, swap or the
+    // live medium. This also catches live USBs where / is an overlay.
+    if (dev.size > 0)
+        dev.isSystem = systemBaseDevices().contains(dev.path);
 
     // Enumerate partitions
     QDir partDir(sysPath);

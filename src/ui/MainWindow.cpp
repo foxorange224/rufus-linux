@@ -220,6 +220,8 @@ static QString findDataFile(const QString &name) {
         QCoreApplication::applicationDirPath() + QStringLiteral("/../share/rufus"),
         QStringLiteral("/usr/local/share/rufus"),
         QStringLiteral("/usr/share/rufus"),
+        QStringLiteral("/usr/local/share/grub4dos"),
+        QStringLiteral("/usr/share/grub4dos"),
     };
     for (const QString &d : dirs) {
         const QString p = d + QLatin1Char('/') + name;
@@ -315,6 +317,13 @@ MainWindow::~MainWindow() {
                 m_workerThread->wait(30000);
             }
         }
+    }
+    // The log window is a separate top-level window while detached, so it is
+    // not a child of MainWindow and must be freed explicitly.
+    if (m_logDialog) {
+        m_logDialog->setParent(nullptr);
+        delete m_logDialog;
+        m_logDialog = nullptr;
     }
 }
 
@@ -413,8 +422,19 @@ void MainWindow::keyPressEvent(QKeyEvent *event) {
 void MainWindow::changeEvent(QEvent *event) {
     if (event->type() == QEvent::LanguageChange)
         retranslateUi();
-    if (event->type() == QEvent::PaletteChange && m_hashBtn)
-        updateHashButtonStyle();
+    if (event->type() == QEvent::PaletteChange) {
+        if (m_hashBtn)
+            updateHashButtonStyle();
+        updateBottomButtonSizes();
+        updateProgressBarStyle();
+    }
+    // A Qt style switch (from Preferences) must re-derive the control sizes
+    // and re-fit the fixed-size window to the new content.
+    if (event->type() == QEvent::StyleChange) {
+        updateBottomButtonSizes();
+        updateProgressBarStyle();
+        updateFixedSize();
+    }
     QMainWindow::changeEvent(event);
 }
 
@@ -736,7 +756,8 @@ void MainWindow::setupUi() {
     mainLayout->addWidget(wrapSectionHeader(m_statusHeader, central));
 
     m_progressBar = new QProgressBar;
-    m_progressBar->setMinimumHeight(24);
+    // Height is style-aware: derived in updateProgressBarStyle() (Breeze gets
+    // a taller bar so the centered status text is comfortable to read).
     m_progressBar->setTextVisible(true);
     m_progressBar->setAlignment(Qt::AlignCenter);
     // Blank until an operation starts (original Rufus shows nothing until
@@ -757,10 +778,13 @@ void MainWindow::setupUi() {
     m_logSeparator->setVisible(false);
     mainHBox->addWidget(m_logSeparator);
 
-    m_logDialog = new LogDialog(central);
+    // Log panel: a top-level window by default (detached). It can be glued
+    // to the right edge of the main window via the detach button; the
+    // separator is only shown while glued. It is hidden until the Log
+    // button opens it.
+    m_logDialog = new LogDialog;
     m_logDialog->setWindowIcon(windowIcon());
     m_logDialog->setVisible(false);
-    mainHBox->addWidget(m_logDialog);
 
     // Note: all status/elapsed information lives in the native QStatusBar
     // (device count left, elapsed time right), like original Rufus — no
@@ -808,16 +832,19 @@ void MainWindow::setupUi() {
 
     m_logBtn = new QToolButton;
     m_logBtn->setIcon(themedIcon({QStringLiteral("utilities-log-viewer"),
+                                  QStringLiteral("text-editor"),
                                   QStringLiteral("text-x-generic")},
                                  QStyle::SP_FileDialogDetailedView));
     m_logBtn->setToolTip(tr("Open log window"));
 
     for (QToolButton *b : {m_langBtn, m_aboutBtn, m_prefsBtn, m_logBtn}) {
         b->setAutoRaise(true);
-        b->setIconSize(QSize(16, 16));
-        b->setFixedSize(24, 24);
         toolRow->addWidget(b);
     }
+
+    // Apply dynamic sizes based on the current theme
+    updateBottomButtonSizes();
+    updateProgressBarStyle();
 
     bottomRow->addLayout(toolRow);
     bottomRow->addStretch();
@@ -1018,7 +1045,7 @@ void MainWindow::updateElapsedLabel() {
 // is expanded/collapsed at runtime (advanced options, image info row),
 // mirroring the compact fixed window of original Rufus
 // (~455-460 px wide, ~620-630 px tall collapsed, ~700-720 px expanded).
-void MainWindow::updateFixedSize() {
+void MainWindow::updateFixedSize(bool deferred) {
     // Unlock first: adjustSize() cannot shrink a widget whose minimum and
     // maximum sizes are both locked by the previous setFixedSize().
     setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
@@ -1030,6 +1057,8 @@ void MainWindow::updateFixedSize() {
     // spread between the labels. Force the nested layouts to recompute now and
     // refresh the form widget's cached item geometry so sizeHint() is current.
     layout()->invalidate();
+    if (m_mainLayout)
+        m_mainLayout->invalidate();
     if (m_mainHBox)
         m_mainHBox->invalidate();
     if (m_formWidget)
@@ -1040,6 +1069,17 @@ void MainWindow::updateFixedSize() {
     QSize natural = sizeHint();
     natural.setWidth(qMax(natural.width(), 455));
     setFixedSize(natural);
+    // Visibility changes only take full effect after the pending
+    // LayoutRequest events have been processed by the event loop, so do one
+    // extra pass once the queue drains (otherwise collapsing the advanced
+    // section would leave the window stuck at its expanded size).
+    if (deferred && !m_sizeFixPending) {
+        m_sizeFixPending = true;
+        QTimer::singleShot(0, this, [this] {
+            m_sizeFixPending = false;
+            updateFixedSize(false);
+        });
+    }
 }
 
 // ─── Log panel size (width only) ──────────────────────────────────────
@@ -1064,6 +1104,8 @@ void MainWindow::updateLogPanelSize() {
     // layout update asynchronously. Force the nested layout and the form/log
     // cached item geometry to refresh now so sizeHint() reflects the new state.
     layout()->invalidate();
+    if (m_mainLayout)
+        m_mainLayout->invalidate();
     if (m_mainHBox)
         m_mainHBox->invalidate();
     if (m_formWidget)
@@ -1251,6 +1293,15 @@ bool MainWindow::runBootChecks() {
     if (dev.path.isEmpty())
         return false;
 
+    // Hard safety net: never overwrite a disk that backs the running
+    // system, even if it was somehow selected (e.g. a live USB).
+    if (dev.isSystem) {
+        MsgBox::critical(this, tr("System device"),
+            tr("The selected device contains the running system.\n"
+               "Rufus will not overwrite it."));
+        return false;
+    }
+
     // Check: image not on target drive
     QString imgPath = selectedImagePath();
     if (!imgPath.isEmpty()) {
@@ -1413,12 +1464,26 @@ bool MainWindow::runBootChecks() {
             tool = QStringLiteral("grub-install");
         } else if (bootloader == QStringLiteral("grub4dos") ||
                    bootloader == QStringLiteral("uefintfs")) {
-            // These can download their missing files, but only if wget
-            // exists; otherwise they would fail in the middle of the run.
-            const QString file = (bootloader == QStringLiteral("grub4dos"))
-                ? QStringLiteral("grldr") : QStringLiteral("uefi-ntfs.img");
-            if (findDataFile(file).isEmpty())
-                tool = QStringLiteral("wget");
+            // Bootloader files are never downloaded at runtime, so a
+            // missing file is reported now instead of mid-write.
+            const bool grub4dos = (bootloader == QStringLiteral("grub4dos"));
+            const QStringList required = grub4dos
+                ? QStringList{QStringLiteral("grldr"), QStringLiteral("grldr.mbr")}
+                : QStringList{QStringLiteral("uefi-ntfs.img")};
+            for (const QString &file : required) {
+                if (findDataFile(file).isEmpty()) {
+                    if (grub4dos) {
+                        MsgBox::critical(this, tr("Missing bootloader files"),
+                            tr("GRUB4DOS requires 'grldr' and 'grldr.mbr'.\n"
+                               "Install the grub4dos package and try again."));
+                    } else {
+                        MsgBox::critical(this, tr("Missing bootloader files"),
+                            tr("The UEFI:NTFS image is bundled with Rufus.\n"
+                               "Reinstall the application and try again."));
+                    }
+                    return false;
+                }
+            }
         }
         if (!tool.isEmpty() && QStandardPaths::findExecutable(tool).isEmpty()) {
             MsgBox::critical(this, tr("Error"),
@@ -1651,6 +1716,14 @@ void MainWindow::onStartStop() {
 
     m_autoRefreshTimer->stop();
     m_workerThread->start();
+}
+
+void MainWindow::openImage(const QString &path) {
+    if (path.isEmpty())
+        return;
+    const QFileInfo info(path);
+    if (info.isFile())
+        onImageChanged(info.absoluteFilePath());
 }
 
 void MainWindow::onSelectImage() {
@@ -1956,6 +2029,11 @@ void MainWindow::onOpenLog() {
         if (m_logDialog->isVisible()) {
             m_logDialog->hide();
         } else {
+            // First time it opens it has a comfortable default size; later it
+            // restores the size the user last left the detached window at.
+            if (!m_logDetachedSize.isValid() || m_logDetachedSize.width() < 300)
+                m_logDetachedSize = QSize(640, 480);
+            m_logDialog->resize(m_logDetachedSize);
             m_logDialog->show();
             m_logDialog->raise();
             m_logDialog->activateWindow();
@@ -1977,20 +2055,22 @@ void MainWindow::onLogDetachClicked() {
         return;
 
     if (m_logAttached) {
-        // Detach: take the panel out of the layout and show it as a
-        // top-level window exactly where it was (to the right of the form,
-        // same size it had while attached).
+        // Detach: lift the panel out of the layout and show it as a
+        // top-level window exactly where it was (to the right of the form).
+        // It restores the size the detached window last had, so the size
+        // never drifts after repeated attach/detach cycles.
+        if (!m_logDetachedSize.isValid() || m_logDetachedSize.width() < 300)
+            m_logDetachedSize = QSize(455, height());
         m_logDialog->setParent(nullptr, Qt::Window);
         m_logDialog->setDetached(true);
         m_logDialog->setWindowIcon(windowIcon());
         if (m_logSeparator)
             m_logSeparator->setVisible(false);
 
-        // Same width the panel had while attached (455 px) and the same
-        // height as the main window so it appears in the exact spot it left.
-        int lw = 455;
-        int lh = height();
-        m_logDialog->resize(lw, lh);
+        // Release the attached width lock before restoring the saved size.
+        m_logDialog->setMinimumSize(360, 200);
+        m_logDialog->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
+        m_logDialog->resize(m_logDetachedSize);
 
         // Place it just to the right of the form (where the log lived), at
         // the same vertical position. If it would overflow the screen, put it
@@ -2000,8 +2080,8 @@ void MainWindow::onLogDetachClicked() {
         QScreen *screen = QGuiApplication::primaryScreen();
         if (screen) {
             QRect avail = screen->availableGeometry();
-            if (x + lw > avail.width())
-                x = formTopLeft.x() - lw - 4;
+            if (x + m_logDetachedSize.width() > avail.width())
+                x = formTopLeft.x() - m_logDetachedSize.width() - 4;
             if (x < avail.x())
                 x = avail.x();
         }
@@ -2009,7 +2089,9 @@ void MainWindow::onLogDetachClicked() {
         m_logDialog->move(x, formTopLeft.y());
         m_logAttached = false;
     } else {
-        // Attach: put the panel back at the right side of the window.
+        // Attach: remember the size the detached window had, then put the
+        // panel back at the right side of the main window.
+        m_logDetachedSize = m_logDialog->size();
         m_logDialog->hide();
         m_logDialog->setParent(centralWidget());
         m_logDialog->setDetached(false);
@@ -2456,6 +2538,7 @@ void MainWindow::updateContextualStates() {
     // removable devices found" placeholder), and START stays disabled
     // until then too.
     const bool validDevice = !m_deviceCombo->currentData().toString().isEmpty();
+    const bool systemDevice = validDevice && m_lastDevice.isSystem;
     const bool enabled = !m_isRunning && validDevice;
 
     m_schemeCombo->setEnabled(enabled);
@@ -2481,7 +2564,10 @@ void MainWindow::updateContextualStates() {
     // START needs a real device. (Without an image in "Disk or ISO image"
     // mode the button stays enabled and onStartStop() shows guidance
     // instead of starting, so the user is told how to proceed.)
-    m_startBtn->setEnabled(enabled);
+    m_startBtn->setEnabled(enabled && !systemDevice);
+    m_startBtn->setToolTip(systemDevice
+        ? tr("The selected device contains the running system and cannot be overwritten.")
+        : QString());
 
     // Re-assert the per-image sub-states (Not applicable combos, MS-DOS
     // bootloader rules, advanced options) so the device gating above does
@@ -2525,6 +2611,54 @@ void MainWindow::updateHashButtonStyle() {
         "QPushButton { border: none; background: transparent; }"
         "QPushButton:hover { background-color: %1; border-radius: 3px; }")
         .arg(palette().color(QPalette::Highlight).name()));
+}
+
+void MainWindow::updateBottomButtonSizes() {
+    QStyle *style = QApplication::style();
+    if (!style)
+        return;
+
+    // Height of a normal (default) push button in the active theme (e.g. the
+    // START/CLOSE buttons): the icon toolbar below it shares that height so
+    // the whole row lines up in Breeze, Fusion or any other style.
+    QPushButton regularBtn;
+    const int regularHeight = regularBtn.sizeHint().height();
+
+    // The icon buttons keep the theme's native icon metric (PM_ButtonIconSize
+    // is 16 px in all the shipped styles) and are made square.
+    const int iconSize = style->pixelMetric(QStyle::PM_ButtonIconSize);
+    QSize iconDimension(iconSize, iconSize);
+
+    for (QToolButton *btn : {m_langBtn, m_aboutBtn, m_prefsBtn, m_logBtn}) {
+        if (!btn)
+            continue;
+        // Natural hint of the same QToolButton (theme-native control size);
+        // never let a theme shrink it below the height of a normal button.
+        const QSize hint = btn->sizeHint();
+        const int side = qMax(qMax(hint.width(), hint.height()), regularHeight);
+        btn->setIconSize(iconDimension);
+        btn->setFixedSize(side, side);
+    }
+}
+
+void MainWindow::updateProgressBarStyle() {
+    if (!m_progressBar)
+        return;
+
+    QStyle *style = QApplication::style();
+    if (!style)
+        return;
+
+    // Breeze (and Breeze-like) styles draw a thicker progress bar; make it
+    // taller so the centered status text stays comfortable inside the groove.
+    const QString styleName = style->objectName().toLower();
+    const bool isBreeze = styleName.contains(QStringLiteral("breeze"));
+    m_progressBar->setMinimumHeight(isBreeze ? 32 : 24);
+
+    // The status text ("PREPARED", "42%", "Extracting: 42%") stays centered
+    // inside the bar, visible on any theme through the palette colors.
+    m_progressBar->setTextVisible(true);
+    m_progressBar->setAlignment(Qt::AlignCenter);
 }
 
 void MainWindow::updateRecommendedSettings(const QString &imagePath) {
@@ -2785,9 +2919,6 @@ void MainWindow::loadSettings() {
         m_extendedLabelCheck->setVisible(false);
         m_badBlocksCheck->setVisible(false);
         m_nbPassesCombo->setVisible(false);
-        m_verifyWriteCheck->setVisible(false);
-        m_espCheck->setVisible(false);
-        m_uefiNtfsCheck->setVisible(false);
         m_bootloaderLabel->setVisible(false);
         m_bootloaderCombo->setVisible(false);
         m_advancedFormatToggle->setText(tr("Show advanced format options"));
@@ -2796,13 +2927,14 @@ void MainWindow::loadSettings() {
         // setupUi() leaves the advanced widgets hidden by default; when the
         // saved (or default) state is "visible", restore them explicitly or
         // the toggle would claim "Hide advanced..." while nothing is shown.
+        //
+        // m_verifyWriteCheck / m_espCheck / m_uefiNtfsCheck are internal-only
+        // state holders and must NEVER be shown (they would appear as three
+        // stray empty checkboxes between the format rows and the bootloader).
         m_quickFormatCheck->setVisible(true);
         m_extendedLabelCheck->setVisible(true);
         m_badBlocksCheck->setVisible(true);
         m_nbPassesCombo->setVisible(true);
-        m_verifyWriteCheck->setVisible(true);
-        m_espCheck->setVisible(true);
-        m_uefiNtfsCheck->setVisible(true);
         m_bootloaderLabel->setVisible(true);
         m_bootloaderCombo->setVisible(true);
         m_advancedFormatToggle->setText(tr("Hide advanced format options"));

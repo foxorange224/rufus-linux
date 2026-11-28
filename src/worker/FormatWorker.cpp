@@ -31,13 +31,21 @@ static QString dataDir() {
 // Resolves a boot file that may be bundled with the app or previously
 // downloaded into the data directory. Returns an empty string if absent.
 static QString resolveDataFile(const QString &fileName) {
-    const QString bundled =
-        QCoreApplication::applicationDirPath() + QStringLiteral("/") + fileName;
-    if (QFileInfo::exists(bundled))
-        return bundled;
-    const QString inData = dataDir() + QStringLiteral("/") + fileName;
-    if (QFileInfo::exists(inData))
-        return inData;
+    const QString appDir = QCoreApplication::applicationDirPath();
+    const QStringList candidates = {
+        appDir + QStringLiteral("/") + fileName,
+        appDir + QStringLiteral("/../share/rufus/") + fileName,
+        dataDir() + QStringLiteral("/") + fileName,
+        QStringLiteral("/usr/local/share/rufus/") + fileName,
+        QStringLiteral("/usr/share/rufus/") + fileName,
+        // GRUB4DOS is normally provided by the distribution package.
+        QStringLiteral("/usr/local/share/grub4dos/") + fileName,
+        QStringLiteral("/usr/share/grub4dos/") + fileName,
+    };
+    for (const QString &candidate : candidates) {
+        if (QFileInfo::exists(candidate))
+            return candidate;
+    }
     return QString();
 }
 
@@ -763,6 +771,16 @@ bool FormatWorker::mountAndCopyFiles(QString *failureReason) {
     {
         bool hasBootloader = (m_config.bootloaderType != "none" && !m_config.bootloaderType.isEmpty());
         if (hasBootloader && m_config.bootloaderType != "msdos" && m_config.bootloaderType != "freedos") {
+            // Verify the required boot files before touching the device:
+            // there is no runtime download anymore, so a missing file must
+            // abort instead of producing an unbootable drive.
+            if (!checkBootloaderFiles(mountPoint)) {
+                cleanup();
+                if (failureReason)
+                    *failureReason = tr("Required bootloader files are missing. "
+                                        "Install them and try again.");
+                return false;
+            }
             emit statusChanged(tr("Installing bootloader..."));
             if (!installBootloader(mountPoint)) {
                 emit logMessage(QStringLiteral("Bootloader installation failed"), 1);
@@ -1009,11 +1027,10 @@ bool FormatWorker::mountAndCopyFiles(QString *failureReason) {
     emit logMessage(QStringLiteral("Finalizing, please wait..."), 0);
     createExtendedLabelFiles(mountPoint);
 
-    // Match bootloader version from image and download if needed
+    // Match bootloader version from image
     if (m_config.bootloaderType != "none" && m_config.mode == Mode::CreateBootable) {
         ImageInfo imgInfo = detectImage();
         matchBootloaderVersion(mountPoint, imgInfo);
-        downloadBootloaderIfNeeded(mountPoint);
     }
 
     // 4. Extract additional archive
@@ -1627,79 +1644,30 @@ bool FormatWorker::matchBootloaderVersion(const QString &mountPoint, const Image
     return true;
 }
 
-bool FormatWorker::downloadBootloaderIfNeeded(const QString &mountPoint) {
-    // Check if bootloader type needs external files not present on system
+bool FormatWorker::checkBootloaderFiles(const QString &mountPoint) {
+    Q_UNUSED(mountPoint);
+
+    // Runtime downloads of bootloader binaries were removed: Rufus runs
+    // as root, and an unpinned GitHub "latest" URL (or a missing checksum)
+    // is an unacceptable supply-chain risk for a bootloader. The files
+    // must come from the distribution package, the bundled resources or
+    // a file the user installed manually.
     if (m_config.bootloaderType == "grub4dos") {
         const QString grldrPath = resolveDataFile(QStringLiteral("grldr"));
         const QString grldrMbrPath = resolveDataFile(QStringLiteral("grldr.mbr"));
-
         if (grldrPath.isEmpty() || grldrMbrPath.isEmpty()) {
-            emit logMessage(QStringLiteral("GRUB4DOS files not found, attempting download..."), 0);
-
-            // Try to download from GRUB4DOS repo
-            QProcess wget;
-            const QString dlDir = dataDir();
-            wget.start("wget", {"-q", "-O", dlDir + "/grldr.zip",
-                                 "https://github.com/chenall/grub4dos/releases/download/v0.4.6a/grub4dos-0.4.6a.zip"});
-            if (!missingToolMessage(wget, "wget").isEmpty()) {
-                emit logMessage(missingToolMessage(wget, "wget"), 1);
-                return false;
-            }
-            if (!finishProcess(wget, 30000, [this]() { return isCancelled(); }) &&
-                wget.exitStatus() == QProcess::NormalExit && wget.exitCode() == 0) {
-                QProcess unzip;
-                unzip.start("unzip", {"-o", dlDir + "/grldr.zip",
-                                       "grldr", "grldr.mbr", "-d", dlDir});
-                if (!missingToolMessage(unzip, "unzip").isEmpty()) {
-                    emit logMessage(missingToolMessage(unzip, "unzip"), 1);
-                    return false;
-                }
-                if (!finishProcess(unzip, 10000, [this]() { return isCancelled(); }) &&
-                    unzip.exitStatus() == QProcess::NormalExit && unzip.exitCode() == 0) {
-                    QFile::remove(dlDir + "/grldr.zip");
-                    emit logMessage(QStringLiteral("GRUB4DOS downloaded successfully"), 0);
-                    return true;
-                }
-            }
-            if (isCancelled())
-                return false;
-            emit logMessage(QStringLiteral("Failed to download GRUB4DOS. Will use bundled files."), 2);
+            emit logMessage(QStringLiteral(
+                "GRUB4DOS files not found. Install the grub4dos package or "
+                "place grldr and grldr.mbr in the application data directory."), 1);
             return false;
         }
     }
 
     if (m_config.bootloaderType == "uefintfs") {
-        const QString uefiNtfsPath = resolveDataFile(QStringLiteral("uefi-ntfs.img"));
-        if (uefiNtfsPath.isEmpty()) {
-            emit logMessage(QStringLiteral("UEFI:NTFS image not found, attempting download..."), 0);
-
-            QProcess wget;
-            const QString dlDir = dataDir();
-            wget.start("wget", {"-q", "-O", dlDir + "/uefi-ntfs.zip",
-                                 "https://github.com/pbatard/UEFI-NTFS/releases/latest/download/UEFI-NTFS.zip"});
-            if (!missingToolMessage(wget, "wget").isEmpty()) {
-                emit logMessage(missingToolMessage(wget, "wget"), 1);
-                return false;
-            }
-            if (!finishProcess(wget, 30000, [this]() { return isCancelled(); }) &&
-                wget.exitStatus() == QProcess::NormalExit && wget.exitCode() == 0) {
-                QProcess unzip;
-                unzip.start("unzip", {"-o", dlDir + "/uefi-ntfs.zip",
-                                       "uefi-ntfs.img", "-d", dlDir});
-                if (!missingToolMessage(unzip, "unzip").isEmpty()) {
-                    emit logMessage(missingToolMessage(unzip, "unzip"), 1);
-                    return false;
-                }
-                if (!finishProcess(unzip, 10000, [this]() { return isCancelled(); }) &&
-                    unzip.exitStatus() == QProcess::NormalExit && unzip.exitCode() == 0) {
-                    QFile::remove(dlDir + "/uefi-ntfs.zip");
-                    emit logMessage(QStringLiteral("UEFI:NTFS downloaded successfully"), 0);
-                    return true;
-                }
-            }
-            if (isCancelled())
-                return false;
-            emit logMessage(QStringLiteral("Failed to download UEFI:NTFS"), 2);
+        if (resolveDataFile(QStringLiteral("uefi-ntfs.img")).isEmpty()) {
+            emit logMessage(QStringLiteral(
+                "UEFI:NTFS image not found. It is bundled with Rufus; "
+                "reinstall the application."), 1);
             return false;
         }
     }

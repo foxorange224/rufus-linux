@@ -75,6 +75,18 @@ public:
     QString style() const;
     void setStyle(const QString &name);
 
+    // When enabled, Rufus does not force a Qt style and follows the desktop's
+    // system style instead; the "style" preference is still kept for when the
+    // option is switched off again.
+    bool useSystemStyle() const;
+    void setUseSystemStyle(bool enabled);
+
+    // The Qt style the platform theme picked before any preference was
+    // applied (captured at startup). Not persisted: used by Preferences to
+    // restore the system style.
+    static void setSystemStyleName(const QString &name);
+    static QString systemStyleName();
+
     bool firstRun() const;
     void setFirstRun(bool done);
 

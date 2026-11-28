@@ -35,13 +35,17 @@ LogDialog::LogDialog(QWidget *parent)
 
     auto *btnLayout = new QHBoxLayout;
 
-    m_detachBtn = new QToolButton;
+        m_detachBtn = new QToolButton;
     m_detachBtn->setAutoRaise(true);
-    m_detachBtn->setIcon(style()->standardIcon(QStyle::SP_TitleBarNormalButton));
+    // Try a themed "open a new window" icon first, then Qt's native icon.
+    QIcon detachIcon = QIcon::fromTheme(QStringLiteral("window-new"));
+    if (detachIcon.isNull())
+        detachIcon = style()->standardIcon(QStyle::SP_TitleBarNormalButton);
+    m_detachBtn->setIcon(detachIcon);
     m_detachBtn->setIconSize(QSize(16, 16));
     m_detachBtn->setFixedSize(24, 24);
     m_detachBtn->setToolTip(tr("Detach from main window"));
-    btnLayout->addWidget(m_detachBtn);
+btnLayout->addWidget(m_detachBtn);
     btnLayout->addStretch();
 
     m_clearBtn = new QPushButton(tr("Clear"));
@@ -102,11 +106,8 @@ void LogDialog::changeEvent(QEvent *event) {
 }
 
 void LogDialog::closeEvent(QCloseEvent *event) {
-    // Closing the detached window re-attaches the panel to the main window.
-    // Deferred: close() would hide the widget again right after this event,
-    // so the re-attach (which shows it) must run after the close completes.
-    if (m_detached)
-        QTimer::singleShot(0, this, &LogDialog::detachClicked);
+    // Closing the detached window closes it for good: it must NOT re-attach
+    // to the main window. The window simply hides; the Log button reopens it.
     event->accept();
 }
 

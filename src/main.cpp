@@ -18,7 +18,9 @@
 #include <QStyle>
 #include <QStyleFactory>
 #include <QStandardPaths>
+#include <fcntl.h>
 #include <unistd.h>
+#include <cstring>
 #include <QDialog>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -35,10 +37,26 @@ static bool g_debugEnabled = false;
 static void debugLog(const QString &msg) {
     if (!g_debugEnabled)
         return;
-    QFile f(QStringLiteral("/tmp/rufus_debug.log"));
-    if (f.open(QIODevice::Append | QIODevice::Text)) {
-        QTextStream(&f) << msg << "\n";
-    }
+
+    // Never use a fixed /tmp path: this code runs as root and a symlink
+    // there would redirect the write. The application data directory is
+    // root-owned in the elevated instance, and O_NOFOLLOW closes the
+    // remaining symlink window.
+    const QString dir = QStandardPaths::writableLocation(
+        QStandardPaths::AppLocalDataLocation);
+    if (dir.isEmpty())
+        return;
+    QDir().mkpath(dir);
+    const QByteArray path = QFile::encodeName(dir + QStringLiteral("/rufus_debug.log"));
+    const int fd = ::open(path.constData(),
+                          O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC | O_NOFOLLOW,
+                          0600);
+    if (fd < 0)
+        return;
+    const QByteArray line = msg.toUtf8() + '\n';
+    const ssize_t written = ::write(fd, line.constData(), line.size());
+    Q_UNUSED(written);
+    ::close(fd);
 }
 
 static void printVersion() {
@@ -95,36 +113,35 @@ static QIcon makeAppIcon() {
     return icon;
 }
 
+static QString homeForUid(const QByteArray &uidStr) {
+    if (uidStr.isEmpty())
+        return QString();
+    bool ok = false;
+    const uint uid = uidStr.toUInt(&ok);
+    if (!ok)
+        return QString();
+    struct passwd *pw = getpwuid(static_cast<uid_t>(uid));
+    return (pw && pw->pw_dir) ? QString::fromUtf8(pw->pw_dir) : QString();
+}
+
 // Get the original user's home directory when running under sudo
 static QString getOriginalUserHomeDir() {
-    const char *sudoUser = qgetenv("SUDO_USER").constData();
-    if (sudoUser && sudoUser[0] != '\0') {
-        struct passwd *pw = getpwnam(sudoUser);
+    const QByteArray sudoUser = qgetenv("SUDO_USER");
+    if (!sudoUser.isEmpty()) {
+        struct passwd *pw = getpwnam(sudoUser.constData());
         if (pw && pw->pw_dir) {
             return QString::fromUtf8(pw->pw_dir);
         }
     }
 
-    const char *sudoUid = qgetenv("SUDO_UID").constData();
-    if (sudoUid && sudoUid[0] != '\0') {
-        uid_t uid = static_cast<uid_t>(atoi(sudoUid));
-        struct passwd *pw = getpwuid(uid);
-        if (pw && pw->pw_dir) {
-            return QString::fromUtf8(pw->pw_dir);
-        }
-    }
+    const QByteArray sudoUid = qgetenv("SUDO_UID");
+    const QString sudoHome = homeForUid(sudoUid);
+    if (!sudoHome.isEmpty())
+        return sudoHome;
 
     // pkexec (used by the .desktop entry) sets PKEXEC_UID instead of SUDO_*
-    const char *pkexecUid = qgetenv("PKEXEC_UID").constData();
-    if (pkexecUid && pkexecUid[0] != '\0') {
-        uid_t uid = static_cast<uid_t>(atoi(pkexecUid));
-        struct passwd *pw = getpwuid(uid);
-        if (pw && pw->pw_dir) {
-            return QString::fromUtf8(pw->pw_dir);
-        }
-    }
-
-    return QString();
+    const QByteArray pkexecUid = qgetenv("PKEXEC_UID");
+    return homeForUid(pkexecUid);
 }
 
 // When Rufus runs as root through sudo/pkexec, Qt's platform theme must see
@@ -413,17 +430,57 @@ static int cliWrite(const QString &imagePath, const QString &bootOpt,
     return success ? 0 : 1;
 }
 
+// Environment variables that the unprivileged instance may hand to the
+// elevated one. Keep this a strict allowlist: the elevated process must
+// never accept LD_PRELOAD, QT_PLUGIN_PATH or similar from user input.
+static bool isAllowedElevatedEnvKey(const QByteArray &key) {
+    static const char *allowed[] = {
+        "DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "LANG", "LC_ALL",
+        "XDG_RUNTIME_DIR", "QT_QPA_PLATFORMTHEME", "XDG_CURRENT_DESKTOP",
+        "KDE_FULL_SESSION", "KDE_SESSION_VERSION", "XDG_SESSION_DESKTOP",
+        "XDG_SESSION_TYPE"
+    };
+    for (const char *name : allowed) {
+        if (key == name)
+            return true;
+    }
+    return false;
+}
+
+// Applied before QApplication is constructed, because Qt reads the
+// platform theme, locale and runtime directory during initialization.
+static void applyElevatedEnvironment(int argc, char *argv[]) {
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (strcmp(argv[i], "--elevated-env") != 0)
+            continue;
+        const QByteArray kv(argv[++i]);
+        const int eq = kv.indexOf('=');
+        if (eq <= 0)
+            continue;
+        const QByteArray key = kv.left(eq);
+        if (isAllowedElevatedEnvKey(key))
+            qputenv(key.constData(), kv.mid(eq + 1));
+    }
+}
+
 // Re-runs the current process as root through pkexec, which pops the
-// polkit authentication window of the desktop session. The caller's
-// environment is passed explicitly because pkexec sanitizes it (DISPLAY
-// and XAUTHORITY are preserved by pkexec itself, but the others are not,
-// and being explicit keeps the elevated instance identical). Returns
-// false when pkexec is not available. The parent exits right after; the
-// pkexec child owns the elevated instance.
+// polkit authentication window of the desktop session. pkexec sanitizes
+// the environment, so the variables Qt needs (DISPLAY, XAUTHORITY,
+// WAYLAND_DISPLAY, locale, runtime dir, theme) are passed as explicit
+// --elevated-env arguments and applied before QApplication is created.
+// No shell or /usr/bin/env wrapper is involved. Returns false when
+// pkexec is not available. The parent exits right after; the pkexec
+// child owns the elevated instance.
 static bool tryElevate(int argc, char *argv[]) {
-    const QString envBin = QStandardPaths::findExecutable(QStringLiteral("env"));
-    if (envBin.isEmpty())
+    const QString pkexec = QStandardPaths::findExecutable(QStringLiteral("pkexec"));
+    if (pkexec.isEmpty())
         return false;
+
+    QStringList appArgs;
+    for (int i = 1; i < argc; i++)
+        appArgs << QString::fromLocal8Bit(argv[i]);
+    if (!appArgs.contains(QStringLiteral("--elevated")))
+        appArgs << QStringLiteral("--elevated");
 
     QStringList args;
     const char *vars[] = {"DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY",
@@ -433,18 +490,16 @@ static bool tryElevate(int argc, char *argv[]) {
                           "XDG_SESSION_DESKTOP", "XDG_SESSION_TYPE"};
     for (const char *name : vars) {
         const QByteArray value = qgetenv(name);
-        if (!value.isEmpty())
-            args << QStringLiteral("%1=%2").arg(QLatin1String(name),
+        if (!value.isEmpty()) {
+            args << QStringLiteral("--elevated-env")
+                 << QStringLiteral("%1=%2").arg(QLatin1String(name),
                                                  QString::fromLocal8Bit(value));
+        }
     }
-    args << QCoreApplication::applicationFilePath();
-    for (int i = 1; i < argc; i++)
-        args << QString::fromLocal8Bit(argv[i]);
-    if (!args.contains(QStringLiteral("--elevated")))
-        args << QStringLiteral("--elevated");
+    args << appArgs;
 
-    return QProcess::startDetached(QStringLiteral("pkexec"),
-                                   QStringList{envBin} + args);
+    return QProcess::startDetached(
+        pkexec, QStringList{QCoreApplication::applicationFilePath()} + args);
 }
 
 // True when the current invocation carries the internal --elevated flag,
@@ -458,6 +513,8 @@ static bool hasElevatedFlag(int argc, char *argv[]) {
 }
 
 int main(int argc, char *argv[]) {
+    applyElevatedEnvironment(argc, argv);
+
     bool welcomeDone = false;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--welcome-done") == 0) welcomeDone = true;
@@ -475,7 +532,7 @@ int main(int argc, char *argv[]) {
                    "                      NTFS, exFAT, ext2/3/4, btrfs, XFS, UDF)\n"
                    "  --device=sdX        Target device for --image\n"
                    "  --welcome-done      Internal: welcome dialog already shown\n"
-                   "  --debug             Enable debug logging to /tmp/rufus_debug.log\n");
+                   "  --debug             Enable debug logging to the application data directory\n");
             return 0;
         }
         if (strcmp(argv[i], "--version") == 0) {
@@ -498,11 +555,10 @@ int main(int argc, char *argv[]) {
     // and can confuse session helpers: point it at the original user's
     // runtime directory (readable by root).
     if (qEnvironmentVariableIsEmpty("XDG_RUNTIME_DIR")) {
-        const char *sudoUid = qgetenv("SUDO_UID").constData();
-        const char *pkexecUid = qgetenv("PKEXEC_UID").constData();
-        const char *uidStr = (sudoUid && sudoUid[0]) ? sudoUid
-                                                      : (pkexecUid && pkexecUid[0]) ? pkexecUid : nullptr;
-        if (uidStr) {
+        const QByteArray sudoUid = qgetenv("SUDO_UID");
+        const QByteArray pkexecUid = qgetenv("PKEXEC_UID");
+        const QByteArray uidStr = !sudoUid.isEmpty() ? sudoUid : pkexecUid;
+        if (!uidStr.isEmpty()) {
             QString rtDir = QStringLiteral("/run/user/%1").arg(QString::fromUtf8(uidStr));
             if (QFileInfo::exists(rtDir))
                 qputenv("XDG_RUNTIME_DIR", rtDir.toUtf8());
@@ -657,15 +713,21 @@ int main(int argc, char *argv[]) {
     app.setOrganizationDomain(QStringLiteral("rufus.ie"));
     app.setQuitOnLastWindowClosed(true);
 
-    // A style chosen in Preferences (Settings "style", default "fusion")
-    // is always applied, so the look is predictable across desktops.
     app.setWindowIcon(makeAppIcon());
 
     Localization::init(QApplication::applicationDirPath());
     Settings::instance().init(QApplication::applicationDirPath(), userConfigDir);
-    QStyle *style = QStyleFactory::create(Settings::instance().style());
-    if (style)
-        QApplication::setStyle(style);
+    // Remember the platform style before any override so the "Use system
+    // style" preference can restore exactly what the desktop picked.
+    Settings::setSystemStyleName(QApplication::style()->objectName());
+    // A style chosen in Preferences (Settings "style", default "fusion") is
+    // always applied, so the look is predictable across desktops — unless
+    // the user enabled "Use system style", which keeps the desktop style.
+    if (!Settings::instance().useSystemStyle()) {
+        QStyle *style = QStyleFactory::create(Settings::instance().style());
+        if (style)
+            QApplication::setStyle(style);
+    }
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Create bootable USB drives from ISO/IMG files"));
@@ -680,7 +742,7 @@ int main(int argc, char *argv[]) {
     parser.addOption(listAliasOpt);
 
     QCommandLineOption debugOpt(QStringLiteral("debug"),
-        QStringLiteral("Enable debug logging to /tmp/rufus_debug.log"));
+        QStringLiteral("Enable debug logging to the application data directory"));
     parser.addOption(debugOpt);
 
     QCommandLineOption welcomeDoneOpt(QStringLiteral("welcome-done"),
@@ -690,6 +752,12 @@ int main(int argc, char *argv[]) {
     QCommandLineOption elevatedOpt(QStringLiteral("elevated"),
         QStringLiteral("Internal: already running with administrator privileges"));
     parser.addOption(elevatedOpt);
+
+    QCommandLineOption elevatedEnvOpt(QStringLiteral("elevated-env"),
+        QStringLiteral("Internal: environment variable for the elevated instance"),
+        QStringLiteral("KEY=VALUE"));
+    elevatedEnvOpt.setFlags(QCommandLineOption::HiddenFromHelp);
+    parser.addOption(elevatedEnvOpt);
 
     parser.process(app);
 
@@ -733,6 +801,16 @@ int main(int argc, char *argv[]) {
                      .arg(Localization::detectedSystemLanguage()));
 
     MainWindow window;
+
+    // A path passed by the .desktop entry (or on the command line) opens
+    // that image directly, e.g. "rufus /home/user/ubuntu.iso".
+    for (const QString &arg : parser.positionalArguments()) {
+        if (QFileInfo(arg).isFile()) {
+            window.openImage(QFileInfo(arg).absoluteFilePath());
+            break;
+        }
+    }
+
     window.show();
 
     debugLog(QStringLiteral("Rufus started (uid=%1)").arg(geteuid()));

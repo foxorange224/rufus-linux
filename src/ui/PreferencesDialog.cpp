@@ -1,8 +1,8 @@
 #include "PreferencesDialog.h"
 #include "utils/Settings.h"
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
-#include <QDialogButtonBox>
 #include <QGroupBox>
 #include <QLabel>
 #include <QPushButton>
@@ -21,6 +21,9 @@ PreferencesDialog::PreferencesDialog(QWidget *parent)
     auto *group = new QGroupBox(tr("Preferences"), this);
     auto *groupLayout = new QVBoxLayout(group);
 
+    m_useSystemStyleCheck = new QCheckBox(tr("Use system style"), group);
+    groupLayout->addWidget(m_useSystemStyleCheck);
+
     groupLayout->addWidget(new QLabel(tr("Interface theme:"), group));
 
     m_styleCombo = new QComboBox(group);
@@ -35,29 +38,54 @@ PreferencesDialog::PreferencesDialog(QWidget *parent)
         // "Windows"); normalize to lowercase for the stored preference.
         m_styleCombo->addItem(name, name.toLower());
     }
-    const QString saved = Settings::instance().style();
-    int idx = m_styleCombo->findData(saved);
-    m_styleCombo->setCurrentIndex(idx >= 0 ? idx : 0);
     groupLayout->addWidget(m_styleCombo);
 
     layout->addWidget(group);
 
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply
-                                         | QDialogButtonBox::Cancel, this);
-    connect(buttons->button(QDialogButtonBox::Apply), &QPushButton::clicked,
-            this, &PreferencesDialog::apply);
-    connect(buttons->button(QDialogButtonBox::Cancel), &QPushButton::clicked,
-            this, &QDialog::reject);
-    layout->addWidget(buttons);
-
+    auto *closeBtn = new QPushButton(tr("Close"));
+    layout->addWidget(closeBtn, 0, Qt::AlignRight);
     layout->setSizeConstraint(QLayout::SetFixedSize);
+
+    // Restore the saved state before wiring the signals so the initial
+    // values don't trigger a spurious style change.
+    const QString saved = Settings::instance().style();
+    const bool useSystem = Settings::instance().useSystemStyle();
+    m_useSystemStyleCheck->blockSignals(true);
+    m_styleCombo->blockSignals(true);
+    m_useSystemStyleCheck->setChecked(useSystem);
+    int idx = m_styleCombo->findData(saved);
+    m_styleCombo->setCurrentIndex(idx >= 0 ? idx : 0);
+    m_styleCombo->setEnabled(!useSystem);
+    m_useSystemStyleCheck->blockSignals(false);
+    m_styleCombo->blockSignals(false);
+
+    // Immediate apply: changing any option takes effect at once.
+    connect(m_useSystemStyleCheck, &QCheckBox::toggled,
+            this, &PreferencesDialog::applyStyle);
+    connect(m_styleCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &PreferencesDialog::applyStyle);
+    connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
 }
 
-void PreferencesDialog::apply() {
-    const QString styleName = m_styleCombo->currentData().toString();
-    QStyle *style = QStyleFactory::create(styleName);
-    if (style)
-        QApplication::setStyle(style);
-    Settings::instance().setStyle(styleName);
+void PreferencesDialog::applyStyle() {
+    const bool useSystem = m_useSystemStyleCheck->isChecked();
+    m_styleCombo->setEnabled(!useSystem);
+    Settings::instance().setUseSystemStyle(useSystem);
+
+    if (useSystem) {
+        // Restore the style the platform theme picked at startup.
+        QString systemName = Settings::systemStyleName();
+        if (systemName.isEmpty())
+            systemName = QStringLiteral("fusion");
+        QStyle *style = QStyleFactory::create(systemName);
+        if (style)
+            QApplication::setStyle(style);
+    } else {
+        const QString styleName = m_styleCombo->currentData().toString();
+        QStyle *style = QStyleFactory::create(styleName);
+        if (style)
+            QApplication::setStyle(style);
+        Settings::instance().setStyle(styleName);
+    }
     Settings::instance().sync();
 }
