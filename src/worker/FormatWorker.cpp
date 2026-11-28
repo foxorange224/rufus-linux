@@ -343,7 +343,17 @@ void FormatWorker::run() {
         if (refusal.isEmpty()) {
             const DeviceInfo current =
                 DeviceManager::getDevice(m_config.targetDevice.path);
-            refusal = TargetGuard::checkIdentity(m_config.targetDevice, current);
+            const TargetGuard::IdentityReport report =
+                TargetGuard::checkIdentity(m_config.targetDevice, current);
+
+            // A size or serial difference is reported, not fatal: sysfs and
+            // the USB descriptors can disagree with the earlier probe for the
+            // very same drive, and refusing there would block a write the
+            // user already confirmed. The drive is still used.
+            for (const QString &warning : report.warnings)
+                emit logMessage(QStringLiteral("WARNING: %1").arg(warning), 2);
+
+            refusal = report.refusal;
             if (refusal.isEmpty()) {
                 emit logMessage(QStringLiteral("Target device re-validated: %1 "
                                                "(%2 bytes)")

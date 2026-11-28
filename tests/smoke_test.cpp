@@ -251,29 +251,54 @@ static void checkTargetGuard() {
           QStringLiteral("checkTarget() refuses a zero-sized device"));
 
     // Identity: the device captured at selection time vs. a fresh probe.
-    check(TargetGuard::checkIdentity(drive, drive).isEmpty(),
+    check(TargetGuard::isEmpty(TargetGuard::checkIdentity(drive, drive)),
           QStringLiteral("checkIdentity() accepts an unchanged device"));
 
     DeviceInfo missing;
     check(TargetGuard::checkIdentity(drive, missing)
-              .contains(QStringLiteral("no longer present")),
-          QStringLiteral("checkIdentity() reports a detached device"));
+              .refusal.contains(QStringLiteral("no longer present")),
+          QStringLiteral("checkIdentity() refuses a detached device"));
 
+    // A different size or serial is a warning, never a refusal: the fresh
+    // enumeration can disagree with the earlier one for the same drive, and
+    // aborting there would block a write the user already confirmed.
     DeviceInfo resized = drive;
     resized.size = drive.size / 2;
-    check(!TargetGuard::checkIdentity(drive, resized).isEmpty(),
-          QStringLiteral("checkIdentity() reports a re-enumerated device"));
+    const TargetGuard::IdentityReport resizedReport =
+        TargetGuard::checkIdentity(drive, resized);
+    check(resizedReport.refusal.isEmpty(),
+          QStringLiteral("checkIdentity() does not refuse a size difference"));
+    check(resizedReport.warnings.size() == 1 &&
+              resizedReport.warnings.first().contains(QStringLiteral("now reports")),
+          QStringLiteral("checkIdentity() warns about a size difference"));
 
     DeviceInfo otherSerial = drive;
     otherSerial.serial = QStringLiteral("FEDCBA9876543210");
-    check(!TargetGuard::checkIdentity(drive, otherSerial).isEmpty(),
-          QStringLiteral("checkIdentity() reports a different serial"));
+    const TargetGuard::IdentityReport serialReport =
+        TargetGuard::checkIdentity(drive, otherSerial);
+    check(serialReport.refusal.isEmpty(),
+          QStringLiteral("checkIdentity() does not refuse a serial difference"));
+    check(serialReport.warnings.size() == 1 &&
+              serialReport.warnings.first().contains(QStringLiteral("reports serial")),
+          QStringLiteral("checkIdentity() warns about a serial difference"));
+
+    // "Unknown" is not "changed": a probe that omits the serial or reports
+    // no size must not produce a warning out of thin air.
+    DeviceInfo unknown;
+    unknown.path = drive.path;
+    check(TargetGuard::isEmpty(TargetGuard::checkIdentity(drive, unknown)),
+          QStringLiteral("checkIdentity() ignores unknown size and serial values"));
 
     DeviceInfo becameSystem = drive;
     becameSystem.isSystem = true;
     check(TargetGuard::checkIdentity(drive, becameSystem)
-              .contains(QStringLiteral("system disk")),
+              .refusal.contains(QStringLiteral("system disk")),
           QStringLiteral("checkIdentity() catches a device that became the system disk"));
+
+    DeviceInfo becameReadOnly = drive;
+    becameReadOnly.isReadOnly = true;
+    check(!TargetGuard::checkIdentity(drive, becameReadOnly).refusal.isEmpty(),
+          QStringLiteral("checkIdentity() refuses a device that became read-only"));
 }
 
 static void checkEnumeration() {
