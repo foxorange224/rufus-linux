@@ -258,18 +258,27 @@ QString PartitionManager::partitionDevice(const QString &devicePath, int num) {
     return QStringLiteral("%1%2").arg(devicePath).arg(num);
 }
 
-bool PartitionManager::clearDevice(const QString &devicePath) {
+bool PartitionManager::clearDevice(const QString &devicePath, bool *deviceTouched) {
     // Same as original Rufus: "Zeroed 8 MB at the top of the drive"
     // (clears MBR/PBR/GPT headers, partition tables and boot code) and
     // "Zeroed 1 MB at the end of the drive" (clears the GPT backup header + 
     // partition entries and any trailing PBR/boot structures).
     // Both go through DriveWriter instead of an external dd, so a failed
     // write is reported as such and fsync'd before the next step.
-    bool ok = DriveWriter::writeZeros(devicePath, 8 * kMib).success;
+    const WriteResult head = DriveWriter::writeZeros(devicePath, 8 * kMib);
+    // bytesWritten > 0 is what separates "the device could not be opened"
+    // (nothing changed) from a write that failed halfway through.
+    if (deviceTouched && head.bytesWritten > 0)
+        *deviceTouched = true;
+    bool ok = head.success;
 
     qint64 devSize = getDeviceSize(devicePath);
     if (devSize > 0 && devSize >= 2LL * kMib) {
-        if (!DriveWriter::writeZerosAt(devicePath, devSize - kMib, kMib).success)
+        const WriteResult tail =
+            DriveWriter::writeZerosAt(devicePath, devSize - kMib, kMib);
+        if (deviceTouched && tail.bytesWritten > 0)
+            *deviceTouched = true;
+        if (!tail.success)
             ok = false;
     }
 
@@ -286,7 +295,8 @@ bool PartitionManager::clearDevice(const QString &devicePath) {
     return ok;
 }
 
-bool PartitionManager::createPartitionTable(const QString &devicePath, PartitionScheme scheme) {
+bool PartitionManager::createPartitionTable(const QString &devicePath, PartitionScheme scheme,
+                                            bool *deviceTouched) {
     QString typeStr;
     switch (scheme) {
     case PartitionScheme::GPT: typeStr = "gpt"; break;
@@ -308,7 +318,14 @@ bool PartitionManager::createPartitionTable(const QString &devicePath, Partition
     sfdisk.start("sfdisk", {"--wipe", "always", "--wipe-partitions", "always", devicePath});
     sfdisk.write(QByteArray("label: ") + typeStr.toUtf8() + "\n");
     sfdisk.closeWriteChannel();
-    if (sfdisk.waitForFinished(10000) && sfdisk.exitCode() == 0)
+    const bool sfdiskRan = sfdisk.waitForFinished(10000);
+    // sfdisk rewrites the label in place, so a run that failed may still have
+    // changed the device. Not being installed is the only outcome that is
+    // guaranteed to have written nothing (sfdisk ships in util-linux, an
+    // unconditional dependency).
+    if (deviceTouched && sfdiskRan && sfdisk.error() != QProcess::FailedToStart)
+        *deviceTouched = true;
+    if (sfdiskRan && sfdisk.exitCode() == 0)
         goto done;
     if (sfdisk.state() != QProcess::NotRunning) {
         sfdisk.kill();

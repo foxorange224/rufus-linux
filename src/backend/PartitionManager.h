@@ -70,8 +70,13 @@ struct ClusterSizeInfo {
 
 class PartitionManager {
 public:
-    static bool clearDevice(const QString &devicePath);
-    static bool createPartitionTable(const QString &devicePath, PartitionScheme scheme);
+    // `deviceTouched` (optional) is set as soon as the call has written to
+    // the device. Callers use it to decide whether a failure left the drive
+    // half-written: a step that failed before its first write (the device
+    // could not be opened, the tool is not installed) changed nothing.
+    static bool clearDevice(const QString &devicePath, bool *deviceTouched = nullptr);
+    static bool createPartitionTable(const QString &devicePath, PartitionScheme scheme,
+                                     bool *deviceTouched = nullptr);
     static bool createPartition(const QString &devicePath, const PartitionLayout &layout);
     static bool deleteAllPartitions(const QString &devicePath);
     static bool refreshPartitionTable(const QString &devicePath);

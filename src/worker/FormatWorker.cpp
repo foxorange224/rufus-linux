@@ -543,7 +543,6 @@ bool FormatWorker::writeImageDD() {
     // Show the operation name inside the progress bar, next to the
     // percentage ("Writing image in DD mode: 42%").
     emit statusChanged(tr("Writing image in DD mode..."));
-    m_deviceTouched = true;
 
     // For DD mode, first unmount everything
     DeviceManager::unmountPartitions(m_config.targetDevice.path);
@@ -563,6 +562,12 @@ bool FormatWorker::writeImageDD() {
         m_config.imagePath, m_config.targetDevice.path, isCompressed,
         [this, totalBytes](qint64 n) { emit deviceProgress(n, totalBytes); },
         [this]() { return isCancelled(); });
+
+    // Only a write that actually reached the drive makes it "partially
+    // written": a missing image, an unknown compression or a device that
+    // could not be opened leaves it untouched.
+    if (writeResult.bytesWritten > 0)
+        m_deviceTouched = true;
 
     if (writeResult.cancelled) {
         emit logMessage(QStringLiteral("Write cancelled - device may be "
@@ -592,16 +597,17 @@ bool FormatWorker::checkBadBlocksPass() {
         ? BadBlocks::Mode::ReadWrite
         : BadBlocks::Mode::Read;
 
-    // A write+verify pass overwrites the whole device: from here on a
-    // failure leaves it partially written.
-    if (mode == BadBlocks::Mode::ReadWrite)
-        m_deviceTouched = true;
-
     BadBlockResult result = BadBlocks::check(
         m_config.targetDevice.path, 0, mode,
         [this](int p) { setProgress(p / 2); },
         totalPasses,
         [this]() { return isCancelled(); });
+
+    // A write+verify pass overwrites the whole device, but a pass that never
+    // got past opening and sizing the drive (totalSectors stays 0) wrote
+    // nothing and must not be reported as a partial write.
+    if (mode == BadBlocks::Mode::ReadWrite && result.totalSectors > 0)
+        m_deviceTouched = true;
 
     if (result.cancelled)
         return false;
@@ -619,20 +625,28 @@ bool FormatWorker::checkBadBlocksPass() {
 // ─── Zero MBR/GPT ──────────────────────────────────────────────────
 bool FormatWorker::zeroMbr() {
     emit statusChanged(tr("Clearing device..."));
-    m_deviceTouched = true;
-    return PartitionManager::clearDevice(m_config.targetDevice.path);
+    bool touched = false;
+    const bool ok =
+        PartitionManager::clearDevice(m_config.targetDevice.path, &touched);
+    if (touched)
+        m_deviceTouched = true;
+    return ok;
 }
 
 // ─── Create partition table ────────────────────────────────────────
 bool FormatWorker::createPartitionTable() {
     emit statusChanged(tr("Creating partition table..."));
-    m_deviceTouched = true;
 
     PartitionScheme scheme = m_config.scheme;
     if (m_config.targetType == TargetSystemType::UEFI && scheme == PartitionScheme::MBR)
         scheme = PartitionScheme::MBRForUEFI;
 
-    return PartitionManager::createPartitionTable(m_config.targetDevice.path, scheme);
+    bool touched = false;
+    const bool ok = PartitionManager::createPartitionTable(
+        m_config.targetDevice.path, scheme, &touched);
+    if (touched)
+        m_deviceTouched = true;
+    return ok;
 }
 
 // ─── Create Rufus-style partitions ─────────────────────────────────

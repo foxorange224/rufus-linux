@@ -139,8 +139,10 @@ private:
     // Set when the fake-flash (speed) check flags the device; the GUI
     // shows a warning dialog when the operation finishes.
     bool m_fakeFlashDetected = false;
-    // Set by the first destructive step (clearing, partitioning or writing
-    // an image). A failure after it means the drive is partially written.
+    // Set once a destructive step has actually written to the drive
+    // (clearing, partitioning or writing an image). A failure after it means
+    // the drive is partially written; a step that failed before its first
+    // write does not set it.
     bool m_deviceTouched = false;
     // Progress window occupied by the ISO extraction phase (computed in
     // run(), used by mountAndCopyFiles()).
