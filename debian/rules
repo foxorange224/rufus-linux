@@ -1,0 +1,12 @@
+#!/usr/bin/make -f
+
+# The binary, translations, bootloader resources, icon, desktop entry and
+# polkit policy are all installed by the CMake install() rules in
+# src/CMakeLists.txt with the defaults below.
+%:
+	dh $@ --buildsystem=cmake
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr

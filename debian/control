@@ -1,0 +1,47 @@
+Source: rufus
+Section: utils
+Priority: optional
+Maintainer: Rufus Linux maintainers <foxorange224@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               qt6-base-dev,
+               qt6-l10n-tools,
+               qt6-tools-dev,
+               qt6-tools-dev-tools
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/foxorange224/rufus-linux
+
+Package: rufus
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         pkexec | policykit-1,
+         util-linux,
+         parted,
+         dosfstools,
+         exfatprogs,
+         ntfs-3g,
+         e2fsprogs,
+         rsync,
+         p7zip-full,
+         xorriso,
+         syslinux,
+         syslinux-common
+Recommends: grub-pc-bin,
+            grub-efi-amd64-bin,
+            fuseiso,
+            ms-sys,
+            zstd,
+            xz-utils
+Description: create bootable USB drives from ISO and IMG images
+ Rufus writes ISO and IMG images to USB drives, either by copying the
+ image byte for byte (DD mode) or by partitioning and formatting the drive
+ and extracting the image contents onto it, which keeps the drive usable
+ for other files.
+ .
+ It detects the image type automatically, can install syslinux, GRUB2,
+ GRUB4DOS, FreeDOS or MS-DOS boot records, supports GPT and MBR partition
+ schemes with UEFI or BIOS targets, checks the drive for fake flash,
+ verifies the written data and offers Windows unattended-install
+ customisation.

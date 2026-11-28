@@ -198,7 +198,21 @@ static QString detectSessionLanguage(const QString &homeDir) {
 }
 
 static QStringList checkMissingDependencies() {
-    static const char *tools[] = {"syslinux", "grub-install", "7z", "fuseiso"};
+    // Every external tool the write pipeline invokes, not just the four that
+    // used to be listed: a missing ms-sys, xorriso or mkfs.* only surfaced
+    // halfway through a write, after the drive had already been cleared.
+    static const char *tools[] = {
+        // Bootloaders
+        "syslinux", "grub-install", "ms-sys",
+        // Images and archives
+        "7z", "xorriso", "fuseiso", "rsync",
+        // Partitioning
+        "sfdisk", "parted", "wipefs", "partprobe",
+        // File systems (only the ones selected at run time are needed)
+        "mkfs.fat", "mkfs.ntfs", "mkfs.exfat", "mkfs.ext4",
+        // Device inspection
+        "blockdev", "lsblk",
+    };
     QStringList missing;
     for (const char *t : tools) {
         QProcess p;

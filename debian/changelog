@@ -1,0 +1,7 @@
+rufus (1.0.3-1) unstable; urgency=medium
+
+  * Initial Debian packaging: binary, translations, bootloader resources,
+    icon, desktop entry and polkit authentication policy.
+  * Depends/Recommends list every external tool the write pipeline invokes.
+
+ -- Rufus Linux maintainers <foxorange224@users.noreply.github.com>  Sat, 28 Nov 2026 12:00:00 +0000
