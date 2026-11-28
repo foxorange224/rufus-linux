@@ -16,6 +16,7 @@ enum class ImageType {
     CompressedBz2,
     CompressedXz,
     CompressedZst,
+    CompressedLzma,
     WIM,
     ESD
 };
@@ -155,7 +156,8 @@ struct ImageInfo {
     // Convenience helpers
     bool isRawDiskImage() const {
         return (type == ImageType::IMG || type == ImageType::VHD ||
-                type == ImageType::VHDX || type == ImageType::FFU);
+                type == ImageType::VHDX || type == ImageType::FFU ||
+                type == ImageType::CompressedLzma);
     }
     bool hasWindows() const {
         return hasBootmgr || hasBootmgrEfi || usesMinint || (winpe != 0);
@@ -165,7 +167,8 @@ struct ImageInfo {
                !hasWindows() && !hasKolibrios && (osType != OsType::ReactOS);
     }
     bool isDDOnly() const {
-        return isBootableImg > 0 && (!isIso || disableIso);
+        return (isBootableImg > 0 && (!isIso || disableIso)) ||
+               (type == ImageType::CompressedLzma);
     }
 };
 

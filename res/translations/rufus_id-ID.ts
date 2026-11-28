@@ -983,8 +983,8 @@ Lanjutkan?</translation>
     </message>
     <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1685"/>
-        <source>Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst);;All Files (*)</source>
-        <translation>Citra Disk (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst);;Semua File (*)</translation>
+        <source>Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst *.lzma);;All Files (*)</source>
+        <translation>Citra Disk (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst *.lzma);;Semua File (*)</translation>
     </message>
     <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1693"/>

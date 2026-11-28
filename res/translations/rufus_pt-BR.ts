@@ -979,8 +979,8 @@ Prosseguir?</translation>
     </message>
     <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1685"/>
-        <source>Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst);;All Files (*)</source>
-        <translation>Imagens de disco (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst);;Todos os arquivos (*)</translation>
+        <source>Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst *.lzma);;All Files (*)</source>
+        <translation>Imagens de disco (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst *.lzma);;Todos os arquivos (*)</translation>
     </message>
     <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1693"/>

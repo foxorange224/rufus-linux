@@ -982,8 +982,8 @@ Fortfahren?</translation>
     </message>
     <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1685"/>
-        <source>Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst);;All Files (*)</source>
-        <translation>Datenträgerimages (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst);;Alle Dateien (*)</translation>
+        <source>Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst *.lzma);;All Files (*)</source>
+        <translation>Datenträgerimages (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst *.lzma);;Alle Dateien (*)</translation>
     </message>
     <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1693"/>

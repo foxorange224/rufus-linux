@@ -205,7 +205,8 @@ void MainWindow::dragEnterEvent(QDragEnterEvent *event) {
                 path.endsWith(".vhd") || path.endsWith(".vhdx") ||
                 path.endsWith(".wim") || path.endsWith(".esd") ||
                 path.endsWith(".gz") || path.endsWith(".bz2") ||
-                path.endsWith(".xz") || path.endsWith(".zst")) {
+                path.endsWith(".xz") || path.endsWith(".zst") ||
+                path.endsWith(".lzma")) {
                 event->acceptProposedAction();
                 return;
             }
@@ -1591,7 +1592,7 @@ void MainWindow::onSelectImage() {
     QString path = QFileDialog::getOpenFileName(
         this, tr("Select bootable image"),
         selectedImagePath().isEmpty() ? QString() : QFileInfo(selectedImagePath()).absolutePath(),
-        tr("Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst);;All Files (*)"));
+        tr("Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst *.lzma);;All Files (*)"));
     if (!path.isEmpty())
         onImageChanged(path);
 }

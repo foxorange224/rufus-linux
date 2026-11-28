@@ -983,8 +983,8 @@ Proceed?</source>
     </message>
     <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1685"/>
-        <source>Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst);;All Files (*)</source>
-        <translation>디스크 이미지 (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst);;모든 파일 (*)</translation>
+        <source>Disk Images (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst *.lzma);;All Files (*)</source>
+        <translation>디스크 이미지 (*.iso *.img *.vhd *.vhdx *.wim *.esd *.gz *.bz2 *.xz *.zst *.lzma);;모든 파일 (*)</translation>
     </message>
     <message>
         <location filename="../../src/ui/MainWindow.cpp" line="1693"/>

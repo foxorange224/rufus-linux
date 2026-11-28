@@ -26,6 +26,7 @@ ImageType ImageHandler::detectByExtension(const QString &path) {
     if (ext == "bz2")         return ImageType::CompressedBz2;
     if (ext == "xz")          return ImageType::CompressedXz;
     if (ext == "zst" || ext == "zstd") return ImageType::CompressedZst;
+    if (ext == "lzma")       return ImageType::CompressedLzma;
     if (ext == "wim")         return ImageType::WIM;
     if (ext == "esd")         return ImageType::ESD;
     return ImageType::Unknown;
@@ -1091,6 +1092,59 @@ ImageInfo ImageHandler::detect(const QString &path) {
                                 break;
                             }
                         }
+                    }
+                }
+            }
+            else if (info.type == ImageType::CompressedLzma) {
+                // LZMA alone format: 5 bytes of properties followed by
+                // an 8-byte little-endian uncompressed size. A value of
+                // all 0xFF means "unknown" (streamed input).
+                if (fileSize >= 13) {
+                    if (file.seek(5)) {
+                        QByteArray sz = file.read(8);
+                        if (sz.size() == 8) {
+                            quint64 val = 0;
+                            for (int i = 0; i < 8; ++i)
+                                val |= static_cast<quint64>(static_cast<quint8>(sz.at(i))) << (8 * i);
+                            if (val != 0xFFFFFFFFFFFFFFFFULL && val > 0)
+                                info.uncompressedSize = static_cast<qint64>(val);
+                        }
+                    }
+                }
+
+                // When the header does not carry the size (streamed
+                // encoders such as xz write 0xFF...FF), fall back to
+                // counting the decompressed bytes so the progress bar
+                // does not run past 100%.
+                if (info.uncompressedSize <= 0) {
+                    QProcess lzProc;
+                    lzProc.start(QStringLiteral("lzcat"), {path});
+                    if (lzProc.waitForStarted(5000)) {
+                        qint64 counted = 0;
+                        char buf[65536];
+                        while (true) {
+                            if (lzProc.bytesAvailable() == 0) {
+                                if (lzProc.state() == QProcess::NotRunning)
+                                    break;
+                                if (!lzProc.waitForReadyRead(200)) {
+                                    if (lzProc.state() == QProcess::NotRunning)
+                                        break;
+                                    continue;
+                                }
+                            }
+                            qint64 n = lzProc.read(buf, sizeof(buf));
+                            if (n > 0)
+                                counted += n;
+                            else if (n == 0)
+                                break;
+                            else if (n < 0) {
+                                if (lzProc.state() == QProcess::NotRunning)
+                                    break;
+                            }
+                        }
+                        lzProc.waitForFinished(30000);
+                        if (counted > 0)
+                            info.uncompressedSize = counted;
                     }
                 }
             }
