@@ -252,7 +252,12 @@ WriteResult DriveWriter::writeZeros(const QString &devicePath, qint64 numBytes,
                                     std::function<bool()> isCancelled) {
     WriteResult result;
 
-    int fd = openDeviceForWrite(devicePath);
+    // O_DIRECT rejects a length that is not a multiple of the sector size, and
+    // this is also used for the 440-byte MBR bootstrap area: a short write
+    // would fail with EINVAL and leave the MBR untouched. Buffered I/O (still
+    // O_SYNC) is used for those, like the pwrite helpers do.
+    const bool directIo = (numBytes <= 0) || (numBytes % kSectorSize == 0);
+    int fd = openDeviceForWrite(devicePath, directIo);
     if (fd < 0) {
         result.errorMessage = QStringLiteral("Cannot open device: %1").arg(strerror(errno));
         return result;
@@ -278,7 +283,13 @@ WriteResult DriveWriter::writeZeros(const QString &devicePath, qint64 numBytes,
         }
         qint64 toWrite = qMin(kBufSize, numBytes - totalWritten);
         qint64 w = ::write(fd, buffer, toWrite);
-        if (w <= 0) break;
+        if (w < 0 && errno == EINTR)
+            continue;
+        if (w <= 0) {
+            result.errorMessage = QStringLiteral("Write failed at offset %1: %2")
+                .arg(totalWritten).arg(strerror(errno));
+            break;
+        }
         totalWritten += w;
         if (progressCallback) progressCallback(totalWritten);
     }
