@@ -306,8 +306,13 @@ bool PartitionManager::createPartitionTable(const QString &devicePath, Partition
 
     // Use parted for GPT (more reliable), sfdisk for MBR
     if (scheme == PartitionScheme::GPT) {
-        if (execParted({"-s", devicePath, "mklabel", "gpt"}))
+        bool partedRan = false;
+        if (execParted({"-s", devicePath, "mklabel", "gpt"}, &partedRan))
             return true;
+        // parted rewrites the label in place, so a failed run may still have
+        // changed the device.
+        if (deviceTouched && partedRan)
+            *deviceTouched = true;
         // Fallback
     }
 
@@ -332,9 +337,16 @@ bool PartitionManager::createPartitionTable(const QString &devicePath, Partition
         sfdisk.waitForFinished(2000);
     }
 
-    // Fallback to parted
-    if (!execParted({"-s", devicePath, "mklabel", typeStr}))
-        return false;
+    // Fallback to parted. The block keeps the declaration out of the scope
+    // reached by the `goto done` above.
+    {
+        bool partedRan = false;
+        if (!execParted({"-s", devicePath, "mklabel", typeStr}, &partedRan)) {
+            if (deviceTouched && partedRan)
+                *deviceTouched = true;
+            return false;
+        }
+    }
 
 done:
     QThread::msleep(500);
@@ -432,7 +444,8 @@ bool PartitionManager::createPartition(const QString &devicePath, const Partitio
     return true;
 }
 
-bool PartitionManager::createRufusPartitions(const QString &devicePath, const PartitionLayout &layout) {
+bool PartitionManager::createRufusPartitions(const QString &devicePath, const PartitionLayout &layout,
+                                             bool *deviceTouched) {
     qint64 devSize = getDeviceSize(devicePath);
     if (devSize <= 0) return false;
 
@@ -443,6 +456,8 @@ bool PartitionManager::createRufusPartitions(const QString &devicePath, const Pa
     if (layout.scheme == PartitionScheme::MBRForUEFI || layout.mbrUefiMarker) {
         if (!writeMbrUefiMarker(devicePath))
             return false;
+        if (deviceTouched)
+            *deviceTouched = true;
     }
 
     struct ExtraPart {
@@ -582,6 +597,10 @@ bool PartitionManager::createRufusPartitions(const QString &devicePath, const Pa
     input.close();
     sfdisk.closeWriteChannel();
     finishProcess(sfdisk, 30000);
+    // sfdisk rewrites the table in place; only "not installed" proves it
+    // wrote nothing (the createPartition() fallback below reuses it).
+    if (deviceTouched && sfdisk.error() != QProcess::FailedToStart)
+        *deviceTouched = true;
     if (sfdisk.exitStatus() != QProcess::NormalExit || sfdisk.exitCode() != 0) {
         // Fallback: create just the main partition
         PartitionLayout simple = layout;
@@ -735,12 +754,17 @@ bool PartitionManager::isSupportedOnLinux(FileSystem fs) {
     }
 }
 
-bool PartitionManager::execParted(const QStringList &args) {
+bool PartitionManager::execParted(const QStringList &args, bool *ran) {
     QProcess proc;
     proc.start("parted", args);
-    if (!proc.waitForFinished(60000))
-        return false;
-    return proc.exitCode() == 0;
+    // finishProcess reaps the child on timeout, so a hung parted does not keep
+    // holding the device open.
+    finishProcess(proc, 60000);
+    // Being unable to start is the only outcome that is guaranteed to have
+    // left the device untouched.
+    if (ran)
+        *ran = proc.error() != QProcess::FailedToStart;
+    return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0;
 }
 
 bool PartitionManager::execSfdisk(const QStringList &args) {

@@ -679,7 +679,12 @@ bool FormatWorker::createRufusPartitions() {
     if (m_config.clusterSizeKB > 0)
         layout.clusterSizeBytes = (qint64)m_config.clusterSizeKB * 1024;
 
-    return PartitionManager::createRufusPartitions(m_config.targetDevice.path, layout);
+    bool touched = false;
+    const bool ok = PartitionManager::createRufusPartitions(
+        m_config.targetDevice.path, layout, &touched);
+    if (touched)
+        m_deviceTouched = true;
+    return ok;
 }
 
 // ─── Format main partition ─────────────────────────────────────────

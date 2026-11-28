@@ -83,8 +83,10 @@ public:
     static QList<PartitionInfo> listPartitions(const QString &devicePath);
     static qint64 getDeviceSize(const QString &devicePath);
 
-    // Rufus-style full partition creation
-    static bool createRufusPartitions(const QString &devicePath, const PartitionLayout &layout);
+    // Rufus-style full partition creation. `deviceTouched` follows the same
+    // contract as the two functions above.
+    static bool createRufusPartitions(const QString &devicePath, const PartitionLayout &layout,
+                                      bool *deviceTouched = nullptr);
     static bool writeMbrUefiMarker(const QString &devicePath);
 
     // Dynamic cluster size calculation (matching original Rufus logic)
@@ -107,7 +109,9 @@ public:
     static QString partitionDevice(const QString &devicePath, int num);
 
 private:
-    static bool execParted(const QStringList &args);
+    // `ran` (optional) reports whether the tool was started at all: a timeout
+    // or a non-zero exit can still have modified the device.
+    static bool execParted(const QStringList &args, bool *ran = nullptr);
     static bool execSfdisk(const QStringList &args);
     static bool execBlockdev(const QStringList &args);
     static bool writeMbr(const QString &devicePath, const QByteArray &mbrData);
