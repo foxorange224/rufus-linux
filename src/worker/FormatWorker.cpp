@@ -551,7 +551,8 @@ bool FormatWorker::writeImageDD() {
     bool isCompressed = (m_config.imagePath.endsWith(".gz") ||
                          m_config.imagePath.endsWith(".xz") ||
                          m_config.imagePath.endsWith(".bz2") ||
-                         m_config.imagePath.endsWith(".zst"));
+                         m_config.imagePath.endsWith(".zst") ||
+                         m_config.imagePath.endsWith(".lzma"));
 
     // Progress total: the projected (uncompressed) size — otherwise a
     // compressed image's progress would exceed 100% before the write ends.
@@ -1265,6 +1266,7 @@ bool FormatWorker::verifyWrite() {
                          m_config.imagePath.endsWith(".xz") ||
                          m_config.imagePath.endsWith(".bz2") ||
                          m_config.imagePath.endsWith(".zst") ||
+                         m_config.imagePath.endsWith(".lzma") ||
                          m_config.imagePath.endsWith(".zip"));
     if (isCompressed) {
         emit logMessage(QStringLiteral("Skipping verification for compressed image "
