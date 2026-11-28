@@ -2,3 +2,7 @@
 .kilo/
 build/
 rufus
+
+# Compiled translations. res/translations/*.ts are the source files;
+# the .qm are generated from them at build time by lrelease.
+res/translations/*.qm

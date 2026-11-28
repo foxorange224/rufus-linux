@@ -77,15 +77,9 @@ endforeach()
 add_custom_target(rufus_qm_copies ALL DEPENDS ${QM_COPY_FILES})
 add_dependencies(rufus rufus_qm_copies)
 
-# Copy .qm files back to source at build time
-foreach(qm_file ${QM_FILES})
-    get_filename_component(qm_name ${qm_file} NAME)
-    add_custom_command(TARGET rufus POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_SOURCE_DIR}/res/translations"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${qm_file}" "${CMAKE_SOURCE_DIR}/res/translations/${qm_name}"
-        COMMENT "Copying ${qm_name} to res/translations"
-    )
-endforeach()
+# The .qm files are build artifacts: they are generated into the build tree
+# and installed from there. Never copy them back into the source tree, which
+# would leave res/translations dirty after every build.
 
 # Copy runtime resources (FreeDOS, UEFI:NTFS, MBR templates, syslinux)
 # alongside the binary so bootloader features work from a build tree too.
