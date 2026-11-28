@@ -551,12 +551,17 @@ BootloaderResult BootloaderInstaller::installUefiNtfs(const QString &devicePath,
 
     QProcess mountImg;
     mountImg.start("mount", QStringList({"-o", "loop,ro", uefiNtfsImg, tmpDir.path()}));
-    if (!mountImg.waitForFinished(10000) || mountImg.exitCode() != 0) {
+    // finishProcess reaps the child even on timeout, so the same QProcess can
+    // be restarted for the fallback. A plain waitForFinished() leaves a
+    // timed-out mount running, and start() on a running process silently does
+    // nothing, which reported "Failed to mount" for an image that did mount.
+    finishProcess(mountImg, 10000);
+    if (mountImg.exitStatus() != QProcess::NormalExit || mountImg.exitCode() != 0) {
         // Try fuseiso. A failed mount here would otherwise be discovered
         // only later, as a missing bootx64.efi; report it at the source.
         mountImg.start("fuseiso", QStringList({uefiNtfsImg, tmpDir.path()}));
-        if (!mountImg.waitForFinished(10000) ||
-            mountImg.exitStatus() != QProcess::NormalExit ||
+        finishProcess(mountImg, 10000);
+        if (mountImg.exitStatus() != QProcess::NormalExit ||
             mountImg.exitCode() != 0) {
             result.errorMessage = "Failed to mount the UEFI:NTFS image";
             return result;
