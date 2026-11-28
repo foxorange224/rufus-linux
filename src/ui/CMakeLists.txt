@@ -1,5 +1,7 @@
 add_library(rufus_ui STATIC
     MainWindow.cpp
+    IsoHybridDialog.cpp
+    WueDialog.cpp
     AboutDialog.cpp
     LogDialog.cpp
     PreferencesDialog.cpp
